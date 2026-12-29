@@ -148,13 +148,35 @@
   padding: 3px;
   flex-shrink: 0;
 }
+ .header-brand,
+.header-brand:visited,
+.header-brand:hover {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: #f4c27a;
+}
+.header-title {
+  color: #f4c27a;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-decoration: none;
+}
   </style>
 </head>
 <body>
   <header>
-         <div class="header-top">
+             <div class="header-top">
       <a class="header-brand" href="./">
         <img class="brand-logo" src="./IMG_3683.jpeg" alt="Maruti Telecom">
+        <span class="header-title">Maruti Telecom</span>
+      </a>
+      <div style="display: flex; justify-content: flex-end;">
+        <button class="cart-trigger" onclick="checkoutWhatsApp()">Cart: <span id="cartCount">0</span> pcs</button>
+      </div>
+    </div>
         <div class="header-title-wrap">
           <span class="header-title">Maruti Telecom</span>
           <span class="header-sub">Wholesale Mobile Covers • Surat</span>
