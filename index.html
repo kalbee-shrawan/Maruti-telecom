@@ -41,8 +41,21 @@
       align-items: center;
       gap: 12px;
     }
-    .brand-name { font-size: 1.35rem; font-weight: 700; }
-    .brand-name span { color: var(--accent); }
+   .brand-link {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+.brand-logo {
+  height: 44px;
+  width: auto;
+  max-width: 190px;
+  object-fit: contain;
+  border-radius: 6px;
+  background: #faf6f2;
+  padding: 2px 6px;
+}
     .cart-trigger {
       background: var(--secondary);
       color: #fff;
@@ -116,7 +129,9 @@
 <body>
   <header>
     <div class="header-top">
-      <div class="brand-name">Maruti <span>Telecom</span></div>
+      <a class="brand-link" href="./">
+  <img class="brand-logo" src="./logo.jpg" alt="Maruti Telecom">
+</a>
       <button class="cart-trigger" onclick="checkoutWhatsApp()">Cart: <span id="cartCount">0</span> pcs</button>
     </div>
   </header>
