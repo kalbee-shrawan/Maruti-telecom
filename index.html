@@ -189,19 +189,21 @@
     </div>
 
     <div class="filters">
-      <select id="brandFilter" onchange="renderProducts()">
-        <option value="ALL">All Brands</option>
-        <option value="Apple">Apple</option>
-        <option value="Samsung">Samsung</option>
-        <option value="Vivo">Vivo</option>
-      </select>
-      <select id="styleFilter" onchange="renderProducts()">
-        <option value="ALL">All Designs</option>
-        <option value="Ladies Floral">Ladies Floral</option>
-        <option value="Gujarati Folk">Gujarati Folk</option>
-        <option value="MagSafe Matte">MagSafe Matte</option>
-      </select>
-    </div>
+  <select id="brandFilter" onchange="onBrandChange()">
+    <option value="ALL">All Brands</option>
+    <option value="Apple">Apple</option>
+    <option value="Samsung">Samsung</option>
+    <option value="Vivo">Vivo</option>
+  </select>
+
+  <select id="modelFilter" onchange="renderProducts()">
+    <option value="ALL">All Models</option>
+  </select>
+
+  <select id="styleFilter" onchange="renderProducts()">
+    <option value="ALL">All Styles</option>
+  </select>
+ </div>
 
     <section class="catalog-grid" id="catalogGrid"></section>
 
@@ -262,6 +264,44 @@
     }
 
     renderProducts();
+   // Page load ya Brand change hone par Models aur Styles auto-fill honge
+function onBrandChange() {
+  const brand = document.getElementById("brandFilter").value;
+  const modelSelect = document.getElementById("modelFilter");
+  const styleSelect = document.getElementById("styleFilter");
+
+  const filtered = brand === "ALL" ? products : products.filter(p => p.brand === brand);
+
+  // Models nikalke dropdown mein dalein
+  const modelsSet = new Set();
+  filtered.forEach(p => {
+    (p.models || "").split("/").forEach(m => {
+      const clean = m.trim();
+      if (clean) modelsSet.add(clean);
+    });
+  });
+  modelSelect.innerHTML = `<option value="ALL">All Models</option>` +
+    Array.from(modelsSet).map(m => `<option value="${m}">${m}</option>`).join("");
+
+  // Styles nikalke dropdown mein dalein
+  const stylesSet = new Set(filtered.map(p => p.style).filter(Boolean));
+  styleSelect.innerHTML = `<option value="ALL">All Styles</option>` +
+    Array.from(stylesSet).map(s => `<option value="${s}">${s}</option>`).join("");
+
+  renderProducts();
+}
+
+// Aapke renderProducts() ke filter wale hisse mein ye 3 lines rakhein:
+// const brand = document.getElementById("brandFilter").value;
+// const model = document.getElementById("modelFilter").value;
+// const style = document.getElementById("styleFilter").value;
+//
+// const filtered = products.filter(p => {
+//   const matchBrand = brand === "ALL" || p.brand === brand;
+//   const matchModel = model === "ALL" || (p.models || "").includes(model);
+//   const matchStyle = style === "ALL" || p.style === style;
+//   return matchBrand && matchModel && matchStyle;
+// }); 
   </script>
 </body>
 </html>
