@@ -339,7 +339,7 @@
 
       grid.innerHTML = filtered.map(p => `
         <article class="product-card">
-          <div class="product-model">${p.brand} • ${p.style}</div>
+          <div class="product-model">${p.brand}${p.style ? ` • ${p.style}` : ""}</div>
           <h3 class="product-title">${p.name}</h3>
           <div class="product-model">Models: ${p.models}</div>
           <div class="qty-row">
