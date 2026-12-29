@@ -282,7 +282,7 @@
         id: "oppo-reno17-marble",
         brand: "Oppo",
         style: "Marble",
-        name: "Oppo Marble Cover",
+        name: "Marble",
         models: "Reno 17",
         image: "./oppo-reno17-marble.jpeg"
       },
@@ -344,7 +344,7 @@
       grid.innerHTML = filtered.map(p => `
         <article class="product-card">
           ${p.image ? `<img class="product-img" src="${p.image}" alt="${p.name}" onerror="this.style.display='none'">` : ""}
-          <div class="product-model">${p.brand}${p.style ? ` • ${p.style}` : ""}</div>
+         <div class="product-model">${p.brand}</div>
           <h3 class="product-title">${p.name}</h3>
           <div class="product-model">Models: ${p.models}</div>
           <div class="qty-row">
