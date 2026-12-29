@@ -124,14 +124,39 @@
       cursor: pointer;
       width: 100%;
     }
+  .header-top {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.brand-link {
+  display: block;
+  width: 100%;
+  text-decoration: none;
+}
+.brand-logo {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 150px;
+  object-fit: contain;
+  border-radius: 10px;
+  background: #faf6f2;
+  padding: 4px;
+}
   </style>
 </head>
 <body>
   <header>
-    <div class="header-top">
+        <div class="header-top">
       <a class="brand-link" href="./">
-  <img class="brand-logo" src="./IMG_4060.png" alt="Maruti Telecom">
-      <button class="cart-trigger" onclick="checkoutWhatsApp()">Cart: <span id="cartCount">0</span> pcs</button>
+        <img class="brand-logo" src="./IMG_4060.png" alt="Maruti Telecom">
+      </a>
+      <div style="display: flex; justify-content: flex-end;">
+        <button class="cart-trigger" onclick="checkoutWhatsApp()">Cart: <span id="cartCount">0</span> pcs</button>
+      </div>
     </div>
   </header>
 
