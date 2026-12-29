@@ -216,10 +216,28 @@
     const MOQ = 50;
     const WHATSAPP_NUMBER = "919033846457";
     const products = [
-      { id: 1, name: "Soft", brand: "Apple", model: "iPhone 15 / 16 / 17 / 14 / 13 / 12 / 11", style: "Tomjerry", packQty: 25 },
-      { id: 2, name: "Bandhani Folk Case", brand: "Vivo", model: "Y Series", style: "Gujarati Folk", packQty: 25 },
-      { id: 3, name: "Soft Ring Matte Cover", brand: "Samsung", model: "Galaxy A Series", style: "MagSafe Matte", packQty: 50 }
-    ];
+  {
+    id: "ip-soft",
+    brand: "Apple",
+    style: "Tomjerry",
+    name: "iPhone Soft Cover",
+    models: "iPhone 15 / 16 / 17 / 14 / 13 / 12 / 11"
+  },
+  {
+    id: "ip-folk",
+    brand: "Apple",
+    style: "Gujarati Folk",
+    name: "iPhone Bandhani Folk Case",
+    models: "iPhone 15 / 16 / 14 / 13"
+  },
+  {
+    id: "ip-magsafe",
+    brand: "Apple",
+    style: "MagSafe Matte",
+    name: "iPhone Soft Ring Matte Cover",
+    models: "iPhone 16 Pro / 15 Pro / 14"
+  }
+];
     let totalQty = 0;
 
     function renderProducts() {
@@ -235,16 +253,40 @@
           <div class="product-model">${p.brand} • ${p.style}</div>
           <h3 class="product-title">${p.name}</h3>
           <div class="product-model">Models: ${p.model}</div>
-          <div class="product-model">Pack: ${p.packQty} pcs</div>
-          <button class="btn" onclick="addQty(${p.packQty})">+ Add ${p.packQty} pcs</button>
+         <div style="display:flex; gap:8px; align-items:center; margin-top:10px;">
+  <input
+    type="number"
+    id="qty-${p.id}"
+    min="1"
+    step="1"
+    value="10"
+    placeholder="Qty"
+    style="width:90px; padding:10px; border:1px solid #cbd5e1; border-radius:8px;"
+  />
+  <button
+    class="add-btn"
+    onclick="addCustomQty('${p.id}')"
+    style="flex:1;"
+  >
+    + Add to Cart
+  </button>
+</div>
         </article>
       `).join("");
     }
 
-    function addQty(qty) {
-      totalQty += qty;
-      updateUI();
-    }
+    function addCustomQty(id) {
+  const input = document.getElementById(`qty-${id}`);
+  const qty = parseInt(input.value, 10);
+
+  if (!qty || qty < 1) {
+    alert("Kam se kam 1 pc enter karein.");
+    return;
+  }
+
+  cart[id] = (cart[id] || 0) + qty;
+  updateCartUI();
+}
 
     function updateUI() {
       document.getElementById("cartCount").textContent = totalQty;
@@ -262,46 +304,7 @@
       const msg = encodeURIComponent(`Namaste Maruti Telecom, wholesale inquiry for ${totalQty} mobile covers.`);
       window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`, "_blank");
     }
-
     renderProducts();
-   // Page load ya Brand change hone par Models aur Styles auto-fill honge
-function onBrandChange() {
-  const brand = document.getElementById("brandFilter").value;
-  const modelSelect = document.getElementById("modelFilter");
-  const styleSelect = document.getElementById("styleFilter");
-
-  const filtered = brand === "ALL" ? products : products.filter(p => p.brand === brand);
-
-  // Models nikalke dropdown mein dalein
-  const modelsSet = new Set();
-  filtered.forEach(p => {
-    (p.models || "").split("/").forEach(m => {
-      const clean = m.trim();
-      if (clean) modelsSet.add(clean);
-    });
-  });
-  modelSelect.innerHTML = `<option value="ALL">All Models</option>` +
-    Array.from(modelsSet).map(m => `<option value="${m}">${m}</option>`).join("");
-
-  // Styles nikalke dropdown mein dalein
-  const stylesSet = new Set(filtered.map(p => p.style).filter(Boolean));
-  styleSelect.innerHTML = `<option value="ALL">All Styles</option>` +
-    Array.from(stylesSet).map(s => `<option value="${s}">${s}</option>`).join("");
-
-  renderProducts();
-}
-
-// Aapke renderProducts() ke filter wale hisse mein ye 3 lines rakhein:
-// const brand = document.getElementById("brandFilter").value;
-// const model = document.getElementById("modelFilter").value;
-// const style = document.getElementById("styleFilter").value;
-//
-// const filtered = products.filter(p => {
-//   const matchBrand = brand === "ALL" || p.brand === brand;
-//   const matchModel = model === "ALL" || (p.models || "").includes(model);
-//   const matchStyle = style === "ALL" || p.style === style;
-//   return matchBrand && matchModel && matchStyle;
-// }); 
   </script>
 </body>
 </html>
