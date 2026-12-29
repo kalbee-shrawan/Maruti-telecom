@@ -37,25 +37,35 @@
       max-width: 1200px;
       margin: 0 auto;
       display: flex;
-      justify-content: space-between;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .header-brand,
+    .header-brand:visited,
+    .header-brand:hover {
+      display: flex;
       align-items: center;
       gap: 12px;
+      text-decoration: none;
+      color: #f4c27a;
     }
-   .brand-link {
-  display: flex;
-  align-items: center;
-  text-decoration: none;
-  flex-shrink: 0;
-}
-.brand-logo {
-  height: 44px;
-  width: auto;
-  max-width: 190px;
-  object-fit: contain;
-  border-radius: 6px;
-  background: #faf6f2;
-  padding: 2px 6px;
-}
+    .brand-logo {
+      display: block;
+      width: 68px;
+      height: 68px;
+      object-fit: contain;
+      border-radius: 10px;
+      background: #faf6f2;
+      padding: 3px;
+      flex-shrink: 0;
+    }
+    .header-title {
+      color: #f4c27a;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      text-decoration: none;
+    }
     .cart-trigger {
       background: var(--secondary);
       color: #fff;
@@ -76,7 +86,13 @@
       border: 1px solid var(--border);
       margin-bottom: 18px;
     }
-    select { padding: 10px; border-radius: 8px; border: 1px solid var(--border); font-size: 0.95rem; }
+    select {
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 0.95rem;
+      background: #fff;
+    }
     .moq-banner {
       background: #fef3c7;
       border-left: 4px solid var(--accent);
@@ -104,8 +120,22 @@
     }
     .product-title { font-size: 1.05rem; font-weight: 700; margin: 0; }
     .product-model { font-size: 0.9rem; color: var(--text-muted); margin: 0; }
-    .btn {
+    .qty-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
       margin-top: auto;
+    }
+    .qty-input {
+      width: 90px;
+      padding: 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      text-align: center;
+    }
+    .btn {
+      flex: 1;
       padding: 10px;
       border: 0;
       border-radius: 8px;
@@ -124,51 +154,11 @@
       cursor: pointer;
       width: 100%;
     }
-  .header-top {
-  max-width: 1200px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.brand-link {
-  display: block;
-  width: 100%;
-  text-decoration: none;
-}
-.brand-logo {
-  display: block;
-  width: 68px;
-  height: 68px;
-  max-width: none;
-  max-height: none;
-  object-fit: contain;
-  border-radius: 10px;
-  background: #faf6f2;
-  padding: 3px;
-  flex-shrink: 0;
-}
- .header-brand,
-.header-brand:visited,
-.header-brand:hover {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  text-decoration: none;
-  color: #f4c27a;
-}
-.header-title {
-  color: #f4c27a;
-  font-size: 1.35rem;
-  font-weight: 700;
-  letter-spacing: 0.3px;
-  text-decoration: none;
-}
   </style>
 </head>
 <body>
   <header>
-             <div class="header-top">
+    <div class="header-top">
       <a class="header-brand" href="./">
         <img class="brand-logo" src="./IMG_3683.jpeg" alt="Maruti Telecom">
         <span class="header-title">Maruti Telecom</span>
@@ -176,9 +166,6 @@
       <div style="display: flex; justify-content: flex-end;">
         <button class="cart-trigger" onclick="checkoutWhatsApp()">Cart: <span id="cartCount">0</span> pcs</button>
       </div>
-    </div>
-      </a>
-      <div style="display: flex; justify-content: flex-end;">
     </div>
   </header>
 
@@ -189,21 +176,21 @@
     </div>
 
     <div class="filters">
-  <select id="brandFilter" onchange="onBrandChange()">
-    <option value="ALL">All Brands</option>
-    <option value="Apple">Apple</option>
-    <option value="Samsung">Samsung</option>
-    <option value="Vivo">Vivo</option>
-  </select>
+      <select id="brandFilter" onchange="onBrandChange()">
+        <option value="ALL">All Brands</option>
+        <option value="Apple">Apple</option>
+        <option value="Samsung">Samsung</option>
+        <option value="Vivo">Vivo</option>
+      </select>
 
-  <select id="modelFilter" onchange="renderProducts()">
-    <option value="ALL">All Models</option>
-  </select>
+      <select id="modelFilter" onchange="renderProducts()">
+        <option value="ALL">All Models</option>
+      </select>
 
-  <select id="styleFilter" onchange="renderProducts()">
-    <option value="ALL">All Styles</option>
-  </select>
- </div>
+      <select id="styleFilter" onchange="renderProducts()">
+        <option value="ALL">All Styles</option>
+      </select>
+    </div>
 
     <section class="catalog-grid" id="catalogGrid"></section>
 
@@ -215,78 +202,96 @@
   <script>
     const MOQ = 50;
     const WHATSAPP_NUMBER = "919033846457";
+
     const products = [
-  {
-    id: "ip-soft",
-    brand: "Apple",
-    style: "Tomjerry",
-    name: "iPhone Soft Cover",
-    models: "iPhone 15 / 16 / 17 / 14 / 13 / 12 / 11"
-  },
-  {
-    id: "ip-folk",
-    brand: "Apple",
-    style: "Gujarati Folk",
-    name: "iPhone Bandhani Folk Case",
-    models: "iPhone 15 / 16 / 14 / 13"
-  },
-  {
-    id: "ip-magsafe",
-    brand: "Apple",
-    style: "MagSafe Matte",
-    name: "iPhone Soft Ring Matte Cover",
-    models: "iPhone 16 Pro / 15 Pro / 14"
-  }
-];
+      {
+        id: "ip-soft",
+        brand: "Apple",
+        style: "Tomjerry",
+        name: "iPhone Soft Cover",
+        models: "iPhone 15 / 16 / 17 / 14 / 13 / 12 / 11"
+      },
+      {
+        id: "ip-folk",
+        brand: "Apple",
+        style: "Gujarati Folk",
+        name: "iPhone Bandhani Folk Case",
+        models: "iPhone 15 / 16 / 14 / 13"
+      },
+      {
+        id: "ip-magsafe",
+        brand: "Apple",
+        style: "MagSafe Matte",
+        name: "iPhone Soft Ring Matte Cover",
+        models: "iPhone 16 Pro / 15 Pro / 14"
+      }
+    ];
+
     let totalQty = 0;
+    const cartItems = {};
+
+    function onBrandChange() {
+      const brand = document.getElementById("brandFilter").value;
+      const modelSelect = document.getElementById("modelFilter");
+      const styleSelect = document.getElementById("styleFilter");
+
+      const filtered = brand === "ALL" ? products : products.filter(p => p.brand === brand);
+
+      const modelsSet = new Set();
+      filtered.forEach(p => {
+        (p.models || "").split("/").forEach(m => {
+          const clean = m.trim();
+          if (clean) modelsSet.add(clean);
+        });
+      });
+      modelSelect.innerHTML = `<option value="ALL">All Models</option>` +
+        Array.from(modelsSet).map(m => `<option value="${m}">${m}</option>`).join("");
+
+      const stylesSet = new Set(filtered.map(p => p.style).filter(Boolean));
+      styleSelect.innerHTML = `<option value="ALL">All Styles</option>` +
+        Array.from(stylesSet).map(s => `<option value="${s}">${s}</option>`).join("");
+
+      renderProducts();
+    }
 
     function renderProducts() {
       const brand = document.getElementById("brandFilter").value;
+      const model = document.getElementById("modelFilter").value;
       const style = document.getElementById("styleFilter").value;
       const grid = document.getElementById("catalogGrid");
+
       const filtered = products.filter(p =>
         (brand === "ALL" || p.brand === brand) &&
+        (model === "ALL" || (p.models || "").includes(model)) &&
         (style === "ALL" || p.style === style)
       );
+
       grid.innerHTML = filtered.map(p => `
         <article class="product-card">
           <div class="product-model">${p.brand} • ${p.style}</div>
           <h3 class="product-title">${p.name}</h3>
-          <div class="product-model">Models: ${p.model}</div>
-         <div style="display:flex; gap:8px; align-items:center; margin-top:10px;">
-  <input
-    type="number"
-    id="qty-${p.id}"
-    min="1"
-    step="1"
-    value="10"
-    placeholder="Qty"
-    style="width:90px; padding:10px; border:1px solid #cbd5e1; border-radius:8px;"
-  />
-  <button
-    class="add-btn"
-    onclick="addCustomQty('${p.id}')"
-    style="flex:1;"
-  >
-    + Add to Cart
-  </button>
-</div>
+          <div class="product-model">Models: ${p.models}</div>
+          <div class="qty-row">
+            <input type="number" id="qty-${p.id}" class="qty-input" min="1" step="1" value="10" placeholder="Qty">
+            <button type="button" class="btn" onclick="addCustomQty('${p.id}')">+ Add to Cart</button>
+          </div>
         </article>
       `).join("");
     }
 
     function addCustomQty(id) {
-  const input = document.getElementById(`qty-${id}`);
-  const qty = parseInt(input.value, 10);
+      const input = document.getElementById(`qty-${id}`);
+      const qty = parseInt(input.value, 10);
 
-  if (!qty || qty < 1) {
-    alert("Kam se kam 1 pc enter karein.");
-    return;
-  }
+      if (!qty || qty < 1) {
+        alert("Kam se kam 1 pc enter karein.");
+        return;
+      }
 
-  cart[id] = (cart[id] || 0) + qty;
-  updateCartUI();
-}
+      cartItems[id] = (cartItems[id] || 0) + qty;
+      totalQty = Object.values(cartItems).reduce((sum, n) => sum + n, 0);
+      updateUI();
+    }
 
     function updateUI() {
       document.getElementById("cartCount").textContent = totalQty;
@@ -301,10 +306,21 @@
         alert(`Minimum order ${MOQ} pieces hai. Abhi ${totalQty} pieces select hain.`);
         return;
       }
-      const msg = encodeURIComponent(`Namaste Maruti Telecom, wholesale inquiry for ${totalQty} mobile covers.`);
+
+      const lines = Object.entries(cartItems)
+        .filter(([, qty]) => qty > 0)
+        .map(([id, qty]) => {
+          const item = products.find(p => p.id === id);
+          return `- ${item ? item.name : id}: ${qty} pcs`;
+        });
+
+      const msg = encodeURIComponent(
+        `Namaste Maruti Telecom, wholesale inquiry for ${totalQty} mobile covers (Surat):\n` + lines.join("\n")
+      );
       window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`, "_blank");
     }
-    renderProducts();
+
+    onBrandChange();
   </script>
 </body>
 </html>
