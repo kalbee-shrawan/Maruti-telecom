@@ -118,6 +118,7 @@
       flex-direction: column;
       gap: 8px;
     }
+    .product-img { width: 100%; height: 260px; object-fit: contain; border-radius: 8px; }
     .product-title { font-size: 1.05rem; font-weight: 700; margin: 0; }
     .product-model { font-size: 0.9rem; color: var(--text-muted); margin: 0; }
     .qty-row {
@@ -230,11 +231,11 @@
         <option value="Apple">Apple</option>
         <option value="Samsung">Samsung</option>
         <option value="Vivo">Vivo</option>
-       <option value="Oppo">Oppo</option>
-       <option value="Redmi">Redmi</option>
+        <option value="Oppo">Oppo</option>
+        <option value="Redmi">Redmi</option>
       </select>
 
-      <select id="modelFilter" onchange="renderProducts()">
+      <select id="modelFilter" onchange="onModelChange()">
         <option value="ALL">All Models</option>
       </select>
 
@@ -277,68 +278,72 @@
         name: "iPhone Soft Cover",
         models: "iPhone 15"
       },
-     {
+      {
+        id: "oppo-reno17-marble",
         brand: "Oppo",
-        name: "Marble",
-        models: "Reno 17"
+        style: "Marble",
+        name: "Oppo Marble Cover",
+        models: "Reno 17",
+        image: "./oppo-reno17-marble.jpeg"
       },
       {
         id: "ip-folk",
         brand: "Apple",
         style: "Gujarati Folk",
         name: "iPhone Bandhani Folk Case",
-        models: "iPhone 15 / 16 / 14 / 13"
+        models: "iPhone 15 / iPhone 16 / iPhone 14 / iPhone 13"
       },
       {
         id: "ip-magsafe",
         brand: "Apple",
         style: "MagSafe Matte",
         name: "iPhone Soft Ring Matte Cover",
-        models: "iPhone 16 Pro / 15 Pro / 14"
+        models: "iPhone 16 Pro / iPhone 15 Pro / iPhone 14"
       }
     ];
 
     let totalQty = 0;
     const cartItems = {};
 
-    function onBrandChange() {
+    function getModels(p) {
+      return (p.models || "").split("/").map(m => m.trim()).filter(Boolean);
+    }
+
+    function fillSelect(select, label, values) {
+      select.innerHTML = `<option value="ALL">${label}</option>` +
+        Array.from(new Set(values)).map(v => `<option value="${v}">${v}</option>`).join("");
+    }
+
+    function byBrand() {
       const brand = document.getElementById("brandFilter").value;
-      const modelSelect = document.getElementById("modelFilter");
-      const styleSelect = document.getElementById("styleFilter");
+      return products.filter(p => brand === "ALL" || p.brand === brand);
+    }
 
-      const filtered = brand === "ALL" ? products : products.filter(p => p.brand === brand);
+    function onBrandChange() {
+      fillSelect(document.getElementById("modelFilter"), "All Models", byBrand().flatMap(getModels));
+      onModelChange();
+    }
 
-      const modelsSet = new Set();
-      filtered.forEach(p => {
-        (p.models || "").split("/").forEach(m => {
-          const clean = m.trim();
-          if (clean) modelsSet.add(clean);
-        });
-      });
-      modelSelect.innerHTML = `<option value="ALL">All Models</option>` +
-        Array.from(modelsSet).map(m => `<option value="${m}">${m}</option>`).join("");
-
-      const stylesSet = new Set(filtered.map(p => p.style).filter(Boolean));
-      styleSelect.innerHTML = `<option value="ALL">All Styles</option>` +
-        Array.from(stylesSet).map(s => `<option value="${s}">${s}</option>`).join("");
-
+    function onModelChange() {
+      const model = document.getElementById("modelFilter").value;
+      const list = byBrand().filter(p => model === "ALL" || getModels(p).includes(model));
+      fillSelect(document.getElementById("styleFilter"), "All Styles", list.map(p => p.style).filter(Boolean));
       renderProducts();
     }
 
     function renderProducts() {
-      const brand = document.getElementById("brandFilter").value;
       const model = document.getElementById("modelFilter").value;
       const style = document.getElementById("styleFilter").value;
       const grid = document.getElementById("catalogGrid");
 
-      const filtered = products.filter(p =>
-        (brand === "ALL" || p.brand === brand) &&
-        (model === "ALL" || (p.models || "").includes(model)) &&
+      const filtered = byBrand().filter(p =>
+        (model === "ALL" || getModels(p).includes(model)) &&
         (style === "ALL" || p.style === style)
       );
 
       grid.innerHTML = filtered.map(p => `
         <article class="product-card">
+          ${p.image ? `<img class="product-img" src="${p.image}" alt="${p.name}" onerror="this.style.display='none'">` : ""}
           <div class="product-model">${p.brand}${p.style ? ` • ${p.style}` : ""}</div>
           <h3 class="product-title">${p.name}</h3>
           <div class="product-model">Models: ${p.models}</div>
