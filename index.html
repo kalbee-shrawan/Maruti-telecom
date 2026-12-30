@@ -46,7 +46,7 @@
     .step button { width: 46px; height: 46px; border: 1px solid #9f2089; border-radius: 8px; background: #fff; color: #9f2089; font-size: 1.5rem; }
     .d-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; display: flex; gap: 10px; padding: 10px 16px 18px; }
     .d-bar button { flex: 1; padding: 13px; border-radius: 8px; border: 1px solid #9f2089; font-weight: 700; font-size: 1rem; background: #fff; color: #9f2089; }
-    .d-bar .buy { background: #9f2089; color: #fff; }
+    .d-bar .ask { background: #16a34a; border-color: #16a34a; color: #fff; }
   </style>
 </head>
 <body>
@@ -244,7 +244,7 @@
       box.innerHTML = `
         <div class="d-top">
           <button onclick="closeDetail()">← Back</button>
-          <button onclick="openCartModal()">🛒 Cart</button>
+          <button onclick="openCartModal()">🛒 Cart (<span id="dCartCount">${totalQty}</span>)</button>
         </div>
         <div class="d-slider">${photos.map(src => pic(p, src)).join("")}</div>
         <div class="d-box">
@@ -256,15 +256,14 @@
           <h3>Quantity (pcs)</h3>
           <div class="step">
             <button onclick="changeQty('${p.id}', -1)">−</button>
-            <input type="number" id="qty-${p.id}" class="qty-input" min="1" value="10">
+            <input type="number" id="qty-${p.id}" class="qty-input" min="1" value="1">
             <button onclick="changeQty('${p.id}', 1)">+</button>
           </div>
-          <p class="m-brand">Minimum total order ${MOQ} pcs</p>
         </div>
         ${others.length ? `<div class="d-box"><h3>You might also like</h3></div><div class="catalog-grid" style="margin:0">${others.map(card).join("")}</div>` : ""}
         <div class="d-bar">
-          <button onclick="addCustomQty('${p.id}'); this.textContent='✓ Added'">Add to Cart</button>
-          <button class="buy" onclick="addCustomQty('${p.id}'); openCartModal()">Buy Now</button>
+          <button onclick="addCustomQty('${p.id}')">Add to Cart</button>
+          <button class="ask" onclick="askWhatsApp('${p.id}')">Ask on WhatsApp</button>
         </div>`;
       box.style.display = "block";
       box.scrollTop = 0;
@@ -274,6 +273,19 @@
     function changeQty(id, step) {
       const input = document.getElementById(`qty-${id}`);
       input.value = Math.max(1, (parseInt(input.value, 10) || 0) + step);
+    }
+
+    function askWhatsApp(id) {
+      const p = products.find(x => x.id === id);
+      const lines = [
+        "Namaste Maruti Telecom, is cover ke baare me jankari chahiye:",
+        `Brand: ${p.brand}`,
+        `Model: ${p.models}`,
+        `Cover: ${p.title}`,
+        `Quantity: ${document.getElementById(`qty-${id}`).value} pcs`
+      ];
+      if (p.image) lines.push(`Photo: ${new URL(p.image, location.href).href}`);
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`, "_blank");
     }
 
     function closeDetail() {
@@ -294,6 +306,8 @@
     function updateUI() {
       totalQty = Object.values(cartItems).reduce((sum, n) => sum + n, 0);
       document.getElementById("cartCount").textContent = totalQty;
+      const detailCount = document.getElementById("dCartCount");
+      if (detailCount) detailCount.textContent = totalQty;
       const left = Math.max(0, MOQ - totalQty);
       document.getElementById("moqStatus").textContent = left > 0
         ? `Selected: ${totalQty} / ${MOQ} pcs (${left} more needed)`
