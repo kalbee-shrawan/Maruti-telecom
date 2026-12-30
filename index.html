@@ -425,5 +425,24 @@
       : `Total: ${totalQty} pcs (MOQ met)`;
   }
 </script>
+  <!-- CART PHOTO -->
+<style>
+  .c-pic { width: 72px; height: 92px; object-fit: cover; border-radius: 8px; background: #f1f5f9; flex-shrink: 0; }
+  .cart-item .c-pic + div { flex: 1; min-width: 0; }
+</style>
+<script>
+  const renderCartBina = renderCartModal;
+  renderCartModal = function () {
+    renderCartBina();
+    const ids = Object.keys(cartItems);
+    document.querySelectorAll("#cartItemsList .cart-item").forEach((row, i) => {
+      const p = products.find(x => x.id === ids[i]);
+      const photo = document.createElement(p.image ? "img" : "div");
+      photo.className = "c-pic";
+      if (p.image) photo.src = p.image;
+      row.prepend(photo);
+    });
+  };
+</script>
 </body>
   </html>
