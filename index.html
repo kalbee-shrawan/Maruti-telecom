@@ -48,6 +48,15 @@
     .d-bar button { flex: 1; padding: 13px; border-radius: 8px; border: 1px solid #9f2089; font-weight: 700; font-size: 1rem; background: #fff; color: #9f2089; }
     .d-bar .ask { background: #16a34a; border-color: #16a34a; color: #fff; }
   </style>
+<style>
+  header { padding: 8px 14px; }
+  .header-top { flex-direction: row; justify-content: space-between; align-items: center; }
+  .brand-logo { width: 44px; height: 44px; }
+  .header-title { font-size: 1.15rem; }
+  .cart-trigger, .d-top button:last-child { position: relative; background: none; padding: 4px 8px; font-size: 0; }
+  .cart-trigger::before, .d-top button:last-child::before { content: "🧺"; font-size: 30px; }
+  #cartCount, #dCartCount { position: absolute; top: -2px; right: -2px; min-width: 20px; padding: 0 5px; border-radius: 10px; background: #dc2626; color: #fff; font-size: 12px; line-height: 20px; font-weight: 700; }
+</style>
 </head>
 <body>
   <header>
