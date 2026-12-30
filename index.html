@@ -52,6 +52,28 @@
   .row div.grow { flex: 1; min-width: 0; }
   .remove { background: #fee2e2; color: #b91c1c; border: 0; padding: 6px 10px; border-radius: 6px; font-size: 14px; }
   #toast { position: fixed; left: 16px; right: 16px; bottom: 100px; z-index: 1000; background: #16a34a; color: #fff; padding: 14px; border-radius: 12px; font-weight: 700; text-align: center; display: none; }
+  .fly-img {
+    position: fixed;
+    z-index: 9999;
+    pointer-events: none;
+    border-radius: 12px;
+    object-fit: cover;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.28);
+    transition:
+      left 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+      top 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+      width 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+      height 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.62s ease,
+      transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes basketPop {
+    0%   { transform: scale(1); }
+    40%  { transform: scale(1.24) rotate(-6deg); }
+    75%  { transform: scale(0.95) rotate(4deg); }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+  .basket-pop { animation: basketPop 0.38s ease; }
 </style>
 </head>
 <body>
@@ -230,12 +252,56 @@ function closeDetail() {
   document.body.style.overflow = "";
 }
 
+function flyToBasket(id, c) {
+  const p = byId(id);
+  const src = photoOf(p, c);
+  const sourceEl = $("detail").querySelector(".big");
+  const visibleBasket = $("detail").style.display === "block"
+    ? $("detail").querySelector(".tokri")
+    : document.querySelector("header .tokri");
+
+  if (!src || !sourceEl || !visibleBasket) return;
+
+  const from = sourceEl.getBoundingClientRect();
+  const to = visibleBasket.getBoundingClientRect();
+
+  const flyer = document.createElement("img");
+  flyer.src = src;
+  flyer.alt = "";
+  flyer.className = "fly-img";
+  flyer.style.left = `${from.left}px`;
+  flyer.style.top = `${from.top}px`;
+  flyer.style.width = `${from.width}px`;
+  flyer.style.height = `${from.height}px`;
+  flyer.style.opacity = "0.95";
+  document.body.appendChild(flyer);
+
+  requestAnimationFrame(() => {
+    flyer.style.left = `${to.left + to.width / 2 - 14}px`;
+    flyer.style.top = `${to.top + to.height / 2 - 14}px`;
+    flyer.style.width = "28px";
+    flyer.style.height = "28px";
+    flyer.style.opacity = "0.15";
+    flyer.style.transform = "rotate(12deg)";
+  });
+
+  setTimeout(() => {
+    flyer.remove();
+    document.querySelectorAll(".tokri").forEach(btn => {
+      btn.classList.remove("basket-pop");
+      void btn.offsetWidth;
+      btn.classList.add("basket-pop");
+    });
+  }, 640);
+}
+
 function addToCart(id, c) {
   const qty = parseInt($("qty").value, 10);
   if (!qty || qty < 1) return alert("Kam se kam 1 pc enter karein.");
   const key = `${id}|${c}`;
   cart[key] = (cart[key] || 0) + qty;
   update();
+  flyToBasket(id, c);
   $("toast").textContent = `✅ ${qty} pcs cart me add ho gaya`;
   $("toast").style.display = "block";
   clearTimeout(toastTimer);
