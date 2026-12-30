@@ -6,295 +6,50 @@
   <title>Maruti Telecom - Wholesale Mobile Covers</title>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --primary: #0f172a;
-      --secondary: #2563eb;
-      --accent: #f59e0b;
-      --bg: #f8fafc;
-      --card-bg: #ffffff;
-      --text-main: #1e293b;
-      --text-muted: #64748b;
-      --border: #e2e8f0;
-      --success: #16a34a;
-    }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: 'Outfit', sans-serif;
-      background: var(--bg);
-      color: var(--text-main);
-      padding-bottom: 80px;
-    }
-    header {
-      background: var(--primary);
-      color: #fff;
-      padding: 1rem 1.5rem;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-    }
-    .header-top {
-      max-width: 1200px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .header-brand,
-    .header-brand:visited,
-    .header-brand:hover {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      text-decoration: none;
-      color: #f4c27a;
-    }
-    .brand-logo {
-      display: block;
-      width: 68px;
-      height: 68px;
-      object-fit: contain;
-      border-radius: 10px;
-      background: #faf6f2;
-      padding: 3px;
-      flex-shrink: 0;
-    }
-    .header-title {
-      color: #f4c27a;
-      font-size: 1.35rem;
-      font-weight: 700;
-      letter-spacing: 0.3px;
-      text-decoration: none;
-    }
-    .cart-trigger {
-      background: var(--secondary);
-      color: #fff;
-      border: 0;
-      padding: 0.55rem 1rem;
-      border-radius: 8px;
-      font-weight: 600;
-      cursor: pointer;
-    }
+    body { margin: 0; font-family: 'Outfit', sans-serif; background: #f8fafc; color: #1e293b; padding-bottom: 80px; }
+    header { background: #0f172a; color: #fff; padding: 1rem 1.5rem; position: sticky; top: 0; z-index: 100; }
+    .header-top { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+    .header-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+    .brand-logo { display: block; width: 68px; height: 68px; object-fit: contain; border-radius: 10px; background: #faf6f2; padding: 3px; flex-shrink: 0; }
+    .header-title { color: #f4c27a; font-size: 1.35rem; font-weight: 700; letter-spacing: 0.3px; }
+    .cart-trigger { background: #2563eb; color: #fff; border: 0; padding: 0.55rem 1rem; border-radius: 8px; font-weight: 600; cursor: pointer; }
     .container { max-width: 1200px; margin: 20px auto; padding: 0 16px; }
-    .filters {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-      background: #fff;
-      padding: 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      margin-bottom: 18px;
-    }
-    select {
-      padding: 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      font-size: 0.95rem;
-      background: #fff;
-    }
-    .moq-banner {
-      background: #fef3c7;
-      border-left: 4px solid var(--accent);
-      padding: 12px 16px;
-      border-radius: 8px;
-      margin-bottom: 20px;
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .catalog-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-      gap: 18px;
-    }
-    .product-card {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .product-img { width: 100%; height: 260px; object-fit: contain; border-radius: 8px; }
-    .product-title { font-size: 1.05rem; font-weight: 700; margin: 0; }
-    .product-model { font-size: 0.9rem; color: var(--text-muted); margin: 0; }
-    .qty-row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      margin-top: auto;
-    }
-    .qty-input {
-      width: 90px;
-      padding: 10px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 0.95rem;
-      text-align: center;
-    }
-    .btn {
-      flex: 1;
-      padding: 10px;
-      border: 0;
-      border-radius: 8px;
-      background: var(--primary);
-      color: #fff;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .whatsapp-btn {
-      background: var(--success);
-      color: #fff;
-      border: 0;
-      padding: 12px 16px;
-      border-radius: 8px;
-      font-weight: 700;
-      cursor: pointer;
-      width: 100%;
-    }
-    .cart-modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.65);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 999;
-    }
+    .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; background: #fff; padding: 14px; border-radius: 12px; border: 1px solid #e2e8f0; margin-bottom: 18px; }
+    select { padding: 10px; border-radius: 8px; border: 1px solid #e2e8f0; font-size: 0.95rem; background: #fff; }
+    .moq-banner { background: #fef3c7; border-left: 4px solid #f59e0b; padding: 12px 16px; border-radius: 8px; margin-bottom: 20px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    .qty-input { width: 90px; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; text-align: center; }
+    .whatsapp-btn { background: #16a34a; color: #fff; border: 0; padding: 12px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; width: 100%; }
+    .cart-modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 999; }
     .cart-modal-backdrop.open { display: flex; }
-    .cart-modal {
-      background: #fff;
-      color: var(--text-main);
-      width: 100%;
-      max-width: 460px;
-      border-radius: 14px;
-      padding: 18px;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
-      max-height: 85vh;
-      overflow-y: auto;
-    }
-    .cart-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--border);
-    }
-    .remove-btn {
-      background: #fee2e2;
-      color: #b91c1c;
-      border: 0;
-      padding: 6px 10px;
-      border-radius: 6px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .clear-btn {
-      background: #e2e8f0;
-      color: var(--text-main);
-      border: 0;
-      padding: 10px 14px;
-      border-radius: 8px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-    }
+    .cart-modal { background: #fff; width: 100%; max-width: 460px; border-radius: 14px; padding: 18px; max-height: 85vh; overflow-y: auto; }
+    .cart-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #e2e8f0; }
+    .remove-btn { background: #fee2e2; color: #b91c1c; border: 0; padding: 6px 10px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+    .clear-btn { background: #e2e8f0; color: #1e293b; border: 0; padding: 10px 14px; border-radius: 8px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+
+    .catalog-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; margin: 0 -16px; }
+    @media (min-width: 700px) { .catalog-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0; } }
+    .m-card { background: #fff; cursor: pointer; padding-bottom: 10px; min-width: 0; }
+    .m-pic { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; background: #f1f5f9; }
+    .m-info { padding: 8px 10px 0; }
+    .m-brand { color: #64748b; font-size: 0.85rem; }
+    .m-name { font-weight: 600; margin: 2px 0; }
+    .m-price { font-weight: 700; font-size: 1.15rem; }
+    #detail { position: fixed; inset: 0; background: #f1f5f9; z-index: 500; overflow-y: auto; padding-bottom: 90px; display: none; }
+    .d-top { position: sticky; top: 0; background: #fff; display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; }
+    .d-top button { border: 0; background: none; font-size: 1.1rem; font-weight: 700; color: #0f172a; }
+    .d-slider { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; background: #fff; }
+    .d-slider img, .d-slider .m-pic { flex: 0 0 100%; width: 100%; height: 380px; aspect-ratio: auto; object-fit: contain; scroll-snap-align: start; }
+    .d-box { background: #fff; margin-bottom: 8px; padding: 14px 16px; }
+    .d-box h3 { margin: 0 0 8px; }
+    .step { display: flex; gap: 8px; align-items: center; }
+    .step button { width: 46px; height: 46px; border: 1px solid #9f2089; border-radius: 8px; background: #fff; color: #9f2089; font-size: 1.5rem; }
+    .d-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; display: flex; gap: 10px; padding: 10px 16px 18px; }
+    .d-bar button { flex: 1; padding: 13px; border-radius: 8px; border: 1px solid #9f2089; font-weight: 700; font-size: 1rem; background: #fff; color: #9f2089; }
+    .d-bar .buy { background: #9f2089; color: #fff; }
   </style>
 </head>
-<!-- NAYA DESIGN -->
-<style>
-  .catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; margin: 0 -16px; }
-  @media (min-width: 700px) { .catalog-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0; } }
-  .m-card { background: #fff; cursor: pointer; padding-bottom: 10px; min-width: 0; }
-  .m-pic { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; background: #f1f5f9; }
-  .m-info { padding: 8px 10px 0; }
-  .m-brand { color: #64748b; font-size: 0.85rem; }
-  .m-name { font-weight: 600; margin: 2px 0; }
-  .m-price { font-weight: 700; font-size: 1.15rem; }
-  #detail { position: fixed; inset: 0; background: #f1f5f9; z-index: 500; overflow-y: auto; padding-bottom: 90px; display: none; }
-  .d-top { position: sticky; top: 0; background: #fff; display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; }
-  .d-top button { border: 0; background: none; font-size: 1.1rem; font-weight: 700; color: #0f172a; }
-  .d-slider { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; background: #fff; }
-  .d-slider img, .d-slider .m-pic { flex: 0 0 100%; width: 100%; height: 380px; aspect-ratio: auto; object-fit: contain; scroll-snap-align: start; }
-  .d-box { background: #fff; margin-bottom: 8px; padding: 14px 16px; }
-  .d-box h3 { margin: 0 0 8px; }
-  .d-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; display: flex; gap: 10px; padding: 10px 16px 18px; }
-  .d-bar button { flex: 1; padding: 13px; border-radius: 8px; border: 1px solid #9f2089; font-weight: 700; font-size: 1rem; background: #fff; color: #9f2089; }
-  .d-bar .buy { background: #9f2089; color: #fff; }
-</style>
-<div id="detail"></div>
-<script>
-  // Cart aur WhatsApp me poora naam jaye
-  products.forEach(p => { p.title = p.name; p.name = `${p.brand} ${p.models} ${p.title}`; });
-
-  function pic(p, src) {
-    return src ? `<img class="m-pic" src="${src}" alt="${p.title}">` : `<div class="m-pic"></div>`;
-  }
-
-  function card(p) {
-    return `<article class="m-card" onclick="openDetail('${p.id}')">
-      ${pic(p, p.image)}
-      <div class="m-info">
-        <div class="m-brand">${p.brand}</div>
-        <div class="m-name">${p.title}</div>
-        ${p.price ? `<div class="m-price">₹${p.price}</div>` : ""}
-        <div class="m-brand">${p.models}</div>
-      </div>
-    </article>`;
-  }
-
-  function renderProducts() {
-    const model = document.getElementById("modelFilter").value;
-    const style = document.getElementById("styleFilter").value;
-    document.getElementById("catalogGrid").innerHTML = byBrand()
-      .filter(p => (model === "ALL" || getModels(p).includes(model)) && (style === "ALL" || p.style === style))
-      .map(card).join("");
-  }
-
-  function openDetail(id) {
-    const p = products.find(x => x.id === id);
-    const photos = p.images || [p.image];
-    const others = products.filter(x => x.id !== id && x.brand === p.brand);
-    const box = document.getElementById("detail");
-    box.innerHTML = `
-      <div class="d-top">
-        <button onclick="closeDetail()">← Back</button>
-        <button onclick="openCartModal()">🛒 Cart</button>
-      </div>
-      <div class="d-slider">${photos.map(src => pic(p, src)).join("")}</div>
-      <div class="d-box">
-        <div class="m-brand">${p.brand} • ${p.models}</div>
-        <h3>${p.title}</h3>
-        ${p.price ? `<div class="m-price">₹${p.price}</div>` : ""}
-      </div>
-      <div class="d-box">
-        <h3>Quantity (pcs)</h3>
-        <input type="number" id="qty-${p.id}" class="qty-input" min="1" value="10">
-        <p class="m-brand">Minimum total order ${MOQ} pcs</p>
-      </div>
-      ${others.length ? `<div class="d-box"><h3>You might also like</h3></div><div class="catalog-grid" style="margin:0">${others.map(card).join("")}</div>` : ""}
-      <div class="d-bar">
-        <button onclick="addCustomQty('${p.id}'); this.textContent='✓ Added'">Add to Cart</button>
-        <button class="buy" onclick="addCustomQty('${p.id}'); openCartModal()">Buy Now</button>
-      </div>`;
-    box.style.display = "block";
-    box.scrollTop = 0;
-    document.body.style.overflow = "hidden";
-  }
-
-  function closeDetail() {
-    document.getElementById("detail").style.display = "none";
-    document.body.style.overflow = "";
-  }
-
-  renderProducts();
-</script>
-  <body>
+<body>
   <header>
     <div class="header-top">
       <a class="header-brand" href="./">
@@ -322,11 +77,9 @@
         <option value="Oppo">Oppo</option>
         <option value="Redmi">Redmi</option>
       </select>
-
       <select id="modelFilter" onchange="onModelChange()">
         <option value="ALL">All Models</option>
       </select>
-
       <select id="styleFilter" onchange="renderProducts()">
         <option value="ALL">All Styles</option>
       </select>
@@ -354,17 +107,22 @@
     </div>
   </div>
 
+  <div id="detail"></div>
+
   <script>
     const MOQ = 50;
     const WHATSAPP_NUMBER = "919033846457";
 
-        const products = [
+    // price: 0 ki jagah apna rate likho
+    const products = [
       {
         id: "ip-soft",
         brand: "Apple",
         style: "Tomjerry",
         name: "Tomjerry",
-        models: "iPhone 15"
+        models: "iPhone 15",
+        price: 0,
+        image: ""
       },
       {
         id: "ip-heard",
@@ -372,6 +130,7 @@
         style: "Marble",
         name: "Marble",
         models: "iPhone 17 Pro Max",
+        price: 0,
         image: "./Ip-17pm-marble.JPG"
       },
       {
@@ -380,8 +139,8 @@
         style: "Smile cartoon",
         name: "Smile cartoon",
         models: "A3 Pro",
-        image: ["./Oppo-A3pro-Smilecartoon.JPG", "./Oppo-A3pro-Smilecartoon-pink.JPG"]
-        
+        price: 0,
+        image: "./Oppo-A3pro-Smilecartoon.JPG"
       },
       {
         id: "oppo-reno17-marble",
@@ -389,6 +148,7 @@
         style: "Marble",
         name: "Marble",
         models: "Reno 17",
+        price: 0,
         image: "./oppo-reno17-marble.jpeg"
       },
       {
@@ -396,14 +156,18 @@
         brand: "Apple",
         style: "Gujarati Folk",
         name: "iPhone Bandhani Folk Case",
-        models: "iPhone 15"
+        models: "iPhone 15",
+        price: 0,
+        image: ""
       },
       {
         id: "ip-magsafe",
         brand: "Apple",
         style: "MagSafe Matte",
         name: "iPhone Soft Ring Matte Cover",
-        models: "iPhone 16 Pro"
+        models: "iPhone 16 Pro",
+        price: 0,
+        image: ""
       },
       {
         id: "vivo-magsafeprint",
@@ -411,12 +175,16 @@
         style: "MagSafe print",
         name: "MagSafe print",
         models: "V80",
+        price: 0,
         image: "./Vivo-v80-magsafeprint.JPG"
       }
     ];
 
     let totalQty = 0;
     const cartItems = {};
+
+    // Cart aur WhatsApp me poora naam jaye
+    products.forEach(p => { p.title = p.name; p.name = `${p.brand} ${p.models} ${p.title}`; });
 
     function getModels(p) {
       return (p.models || "").split("/").map(m => m.trim()).filter(Boolean);
@@ -444,45 +212,87 @@
       renderProducts();
     }
 
+    function pic(p, src) {
+      return src ? `<img class="m-pic" src="${src}" alt="${p.title}">` : `<div class="m-pic"></div>`;
+    }
+
+    function card(p) {
+      return `<article class="m-card" onclick="openDetail('${p.id}')">
+        ${pic(p, p.image)}
+        <div class="m-info">
+          <div class="m-brand">${p.brand}</div>
+          <div class="m-name">${p.title}</div>
+          <div class="m-price">${p.price ? "₹" + p.price : "Price puchhein"}</div>
+          <div class="m-brand">${p.models}</div>
+        </div>
+      </article>`;
+    }
+
     function renderProducts() {
       const model = document.getElementById("modelFilter").value;
       const style = document.getElementById("styleFilter").value;
-      const grid = document.getElementById("catalogGrid");
+      document.getElementById("catalogGrid").innerHTML = byBrand()
+        .filter(p => (model === "ALL" || getModels(p).includes(model)) && (style === "ALL" || p.style === style))
+        .map(card).join("");
+    }
 
-      const filtered = byBrand().filter(p =>
-        (model === "ALL" || getModels(p).includes(model)) &&
-        (style === "ALL" || p.style === style)
-      );
-
-      grid.innerHTML = filtered.map(p => `
-        <article class="product-card">
-          ${p.image ? `<img class="product-img" src="${p.image}" alt="${p.name}" onerror="this.style.display='none'">` : ""}
-         <div class="product-model">${p.brand}</div>
-          <h3 class="product-title">${p.name}</h3>
-          <div class="product-model">Models: ${p.models}</div>
-          <div class="qty-row">
-            <input type="number" id="qty-${p.id}" class="qty-input" min="1" step="1" value="10" placeholder="Qty">
-            <button type="button" class="btn" onclick="addCustomQty('${p.id}')">+ Add to Cart</button>
+    function openDetail(id) {
+      const p = products.find(x => x.id === id);
+      const photos = p.images || [p.image];
+      const others = products.filter(x => x.id !== id && x.brand === p.brand);
+      const box = document.getElementById("detail");
+      box.innerHTML = `
+        <div class="d-top">
+          <button onclick="closeDetail()">← Back</button>
+          <button onclick="openCartModal()">🛒 Cart</button>
+        </div>
+        <div class="d-slider">${photos.map(src => pic(p, src)).join("")}</div>
+        <div class="d-box">
+          <div class="m-brand">${p.brand} • ${p.models}</div>
+          <h3>${p.title}</h3>
+          ${p.price ? `<div class="m-price">₹${p.price}</div>` : ""}
+        </div>
+        <div class="d-box">
+          <h3>Quantity (pcs)</h3>
+          <div class="step">
+            <button onclick="changeQty('${p.id}', -1)">−</button>
+            <input type="number" id="qty-${p.id}" class="qty-input" min="1" value="10">
+            <button onclick="changeQty('${p.id}', 1)">+</button>
           </div>
-        </article>
-      `).join("");
+          <p class="m-brand">Minimum total order ${MOQ} pcs</p>
+        </div>
+        ${others.length ? `<div class="d-box"><h3>You might also like</h3></div><div class="catalog-grid" style="margin:0">${others.map(card).join("")}</div>` : ""}
+        <div class="d-bar">
+          <button onclick="addCustomQty('${p.id}'); this.textContent='✓ Added'">Add to Cart</button>
+          <button class="buy" onclick="addCustomQty('${p.id}'); openCartModal()">Buy Now</button>
+        </div>`;
+      box.style.display = "block";
+      box.scrollTop = 0;
+      document.body.style.overflow = "hidden";
+    }
+
+    function changeQty(id, step) {
+      const input = document.getElementById(`qty-${id}`);
+      input.value = Math.max(1, (parseInt(input.value, 10) || 0) + step);
+    }
+
+    function closeDetail() {
+      document.getElementById("detail").style.display = "none";
+      document.body.style.overflow = "";
     }
 
     function addCustomQty(id) {
-      const input = document.getElementById(`qty-${id}`);
-      const qty = parseInt(input.value, 10);
-
+      const qty = parseInt(document.getElementById(`qty-${id}`).value, 10);
       if (!qty || qty < 1) {
         alert("Kam se kam 1 pc enter karein.");
         return;
       }
-
       cartItems[id] = (cartItems[id] || 0) + qty;
-      totalQty = Object.values(cartItems).reduce((sum, n) => sum + n, 0);
       updateUI();
     }
 
     function updateUI() {
+      totalQty = Object.values(cartItems).reduce((sum, n) => sum + n, 0);
       document.getElementById("cartCount").textContent = totalQty;
       const left = Math.max(0, MOQ - totalQty);
       document.getElementById("moqStatus").textContent = left > 0
@@ -505,37 +315,32 @@
 
     function removeCartItem(id) {
       delete cartItems[id];
-      totalQty = Object.values(cartItems).reduce((sum, n) => sum + n, 0);
       updateUI();
       renderCartModal();
     }
 
     function clearCart() {
       Object.keys(cartItems).forEach(k => delete cartItems[k]);
-      totalQty = 0;
       updateUI();
       renderCartModal();
     }
 
     function renderCartModal() {
       const list = document.getElementById("cartItemsList");
-      const entries = Object.entries(cartItems).filter(([, qty]) => qty > 0);
+      const entries = Object.entries(cartItems);
 
       if (!entries.length) {
         list.innerHTML = `<p style="color:#64748b; margin:12px 0;">Cart khali hai.</p>`;
       } else {
-        list.innerHTML = entries.map(([id, qty]) => {
-          const item = products.find(p => p.id === id);
-          return `
-            <div class="cart-item">
-              <div>
-                <strong>${item ? item.name : id}</strong><br>
-                <span style="color:#64748b; font-size:0.9rem;">${qty} pcs</span>
-              </div>
-              <button type="button" class="remove-btn" onclick="removeCartItem('${id}')">Remove</button>
+        list.innerHTML = entries.map(([id, qty]) => `
+          <div class="cart-item">
+            <div>
+              <strong>${products.find(p => p.id === id).name}</strong><br>
+              <span style="color:#64748b; font-size:0.9rem;">${qty} pcs</span>
             </div>
-          `;
-        }).join("");
+            <button type="button" class="remove-btn" onclick="removeCartItem('${id}')">Remove</button>
+          </div>
+        `).join("");
       }
 
       const left = Math.max(0, MOQ - totalQty);
@@ -549,14 +354,8 @@
         alert(`Minimum order ${MOQ} pieces hai. Abhi ${totalQty} pieces select hain.`);
         return;
       }
-
       const lines = Object.entries(cartItems)
-        .filter(([, qty]) => qty > 0)
-        .map(([id, qty]) => {
-          const item = products.find(p => p.id === id);
-          return `- ${item ? item.name : id}: ${qty} pcs`;
-        });
-
+        .map(([id, qty]) => `- ${products.find(p => p.id === id).name}: ${qty} pcs`);
       const msg = encodeURIComponent(
         `Namaste Maruti Telecom, wholesale inquiry for ${totalQty} mobile covers (Surat):\n` + lines.join("\n")
       );
