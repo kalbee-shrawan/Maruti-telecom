@@ -206,7 +206,95 @@
     }
   </style>
 </head>
-<body>
+<!-- NAYA DESIGN -->
+<style>
+  .catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; margin: 0 -16px; }
+  @media (min-width: 700px) { .catalog-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0; } }
+  .m-card { background: #fff; cursor: pointer; padding-bottom: 10px; min-width: 0; }
+  .m-pic { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; background: #f1f5f9; }
+  .m-info { padding: 8px 10px 0; }
+  .m-brand { color: #64748b; font-size: 0.85rem; }
+  .m-name { font-weight: 600; margin: 2px 0; }
+  .m-price { font-weight: 700; font-size: 1.15rem; }
+  #detail { position: fixed; inset: 0; background: #f1f5f9; z-index: 500; overflow-y: auto; padding-bottom: 90px; display: none; }
+  .d-top { position: sticky; top: 0; background: #fff; display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; }
+  .d-top button { border: 0; background: none; font-size: 1.1rem; font-weight: 700; color: #0f172a; }
+  .d-slider { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; background: #fff; }
+  .d-slider img, .d-slider .m-pic { flex: 0 0 100%; width: 100%; height: 380px; aspect-ratio: auto; object-fit: contain; scroll-snap-align: start; }
+  .d-box { background: #fff; margin-bottom: 8px; padding: 14px 16px; }
+  .d-box h3 { margin: 0 0 8px; }
+  .d-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; display: flex; gap: 10px; padding: 10px 16px 18px; }
+  .d-bar button { flex: 1; padding: 13px; border-radius: 8px; border: 1px solid #9f2089; font-weight: 700; font-size: 1rem; background: #fff; color: #9f2089; }
+  .d-bar .buy { background: #9f2089; color: #fff; }
+</style>
+<div id="detail"></div>
+<script>
+  // Cart aur WhatsApp me poora naam jaye
+  products.forEach(p => { p.title = p.name; p.name = `${p.brand} ${p.models} ${p.title}`; });
+
+  function pic(p, src) {
+    return src ? `<img class="m-pic" src="${src}" alt="${p.title}">` : `<div class="m-pic"></div>`;
+  }
+
+  function card(p) {
+    return `<article class="m-card" onclick="openDetail('${p.id}')">
+      ${pic(p, p.image)}
+      <div class="m-info">
+        <div class="m-brand">${p.brand}</div>
+        <div class="m-name">${p.title}</div>
+        ${p.price ? `<div class="m-price">₹${p.price}</div>` : ""}
+        <div class="m-brand">${p.models}</div>
+      </div>
+    </article>`;
+  }
+
+  function renderProducts() {
+    const model = document.getElementById("modelFilter").value;
+    const style = document.getElementById("styleFilter").value;
+    document.getElementById("catalogGrid").innerHTML = byBrand()
+      .filter(p => (model === "ALL" || getModels(p).includes(model)) && (style === "ALL" || p.style === style))
+      .map(card).join("");
+  }
+
+  function openDetail(id) {
+    const p = products.find(x => x.id === id);
+    const photos = p.images || [p.image];
+    const others = products.filter(x => x.id !== id && x.brand === p.brand);
+    const box = document.getElementById("detail");
+    box.innerHTML = `
+      <div class="d-top">
+        <button onclick="closeDetail()">← Back</button>
+        <button onclick="openCartModal()">🛒 Cart</button>
+      </div>
+      <div class="d-slider">${photos.map(src => pic(p, src)).join("")}</div>
+      <div class="d-box">
+        <div class="m-brand">${p.brand} • ${p.models}</div>
+        <h3>${p.title}</h3>
+        ${p.price ? `<div class="m-price">₹${p.price}</div>` : ""}
+      </div>
+      <div class="d-box">
+        <h3>Quantity (pcs)</h3>
+        <input type="number" id="qty-${p.id}" class="qty-input" min="1" value="10">
+        <p class="m-brand">Minimum total order ${MOQ} pcs</p>
+      </div>
+      ${others.length ? `<div class="d-box"><h3>You might also like</h3></div><div class="catalog-grid" style="margin:0">${others.map(card).join("")}</div>` : ""}
+      <div class="d-bar">
+        <button onclick="addCustomQty('${p.id}'); this.textContent='✓ Added'">Add to Cart</button>
+        <button class="buy" onclick="addCustomQty('${p.id}'); openCartModal()">Buy Now</button>
+      </div>`;
+    box.style.display = "block";
+    box.scrollTop = 0;
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeDetail() {
+    document.getElementById("detail").style.display = "none";
+    document.body.style.overflow = "";
+  }
+
+  renderProducts();
+</script>
+  <body>
   <header>
     <div class="header-top">
       <a class="header-brand" href="./">
@@ -292,8 +380,8 @@
         style: "Smile cartoon",
         name: "Smile cartoon",
         models: "A3 Pro",
-        image: "./Oppo-A3pro-Smilecartoon.JPG",
-        image: "./Oppo-A3pro-Smilecartoon-pink.JPG"
+        image: ["./Oppo-A3pro-Smilecartoon.JPG", "./Oppo-A3pro-Smilecartoon-pink.JPG"]
+        
       },
       {
         id: "oppo-reno17-marble",
