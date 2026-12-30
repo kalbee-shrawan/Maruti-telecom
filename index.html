@@ -469,5 +469,25 @@
       `<p style="grid-column:1/-1; text-align:center;">Koi cover nahi mila.</p>`);
   };
 </script>
+  <!-- ADD POPUP -->
+<style>
+  #toast { position: fixed; left: 16px; right: 16px; bottom: 100px; z-index: 1000; background: #16a34a; color: #fff; padding: 14px 16px; border-radius: 12px; font-weight: 700; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,0.3); display: none; }
+</style>
+<div id="toast" role="status"></div>
+<script>
+  let toastTimer;
+  const addBinaPopup = addCustomQty;
+  addCustomQty = function (id) {
+    const pehle = cartItems[id] || 0;
+    addBinaPopup(id);
+    const jode = (cartItems[id] || 0) - pehle;
+    if (jode < 1) return;
+    const toast = document.getElementById("toast");
+    toast.textContent = `✅ ${jode} pcs cart me add ho gaya`;
+    toast.style.display = "block";
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.style.display = "none", 2000);
+  };
+</script>
 </body>
   </html>
