@@ -387,5 +387,43 @@
 
     onBrandChange();
   </script>
+  <!-- CART QTY -->
+<style>
+  .qty-input { font-size: 16px; }
+  .c-step { display: flex; gap: 6px; align-items: center; margin-top: 6px; }
+  .c-step button { width: 38px; height: 38px; border: 1px solid #9f2089; border-radius: 8px; background: #fff; color: #9f2089; font-size: 1.3rem; }
+  .c-step input { width: 70px; height: 38px; text-align: center; font-size: 16px; border: 1px solid #cbd5e1; border-radius: 8px; }
+</style>
+<script>
+  function setCartQty(id, qty) {
+    cartItems[id] = Math.max(1, parseInt(qty, 10) || 1);
+    totalQty = Object.values(cartItems).reduce((sum, n) => sum + n, 0);
+    updateUI();
+    renderCartModal();
+  }
+
+  function renderCartModal() {
+    const entries = Object.entries(cartItems);
+    document.getElementById("cartItemsList").innerHTML = entries.length
+      ? entries.map(([id, qty]) => `
+          <div class="cart-item">
+            <div>
+              <strong>${products.find(p => p.id === id).name}</strong>
+              <div class="c-step">
+                <button type="button" onclick="setCartQty('${id}', ${qty - 1})">−</button>
+                <input type="number" min="1" value="${qty}" onchange="setCartQty('${id}', this.value)">
+                <button type="button" onclick="setCartQty('${id}', ${qty + 1})">+</button>
+              </div>
+            </div>
+            <button type="button" class="remove-btn" onclick="removeCartItem('${id}')">Remove</button>
+          </div>`).join("")
+      : `<p style="color:#64748b; margin:12px 0;">Cart khali hai.</p>`;
+
+    const left = Math.max(0, MOQ - totalQty);
+    document.getElementById("cartModalSummary").textContent = left > 0
+      ? `Total: ${totalQty} / ${MOQ} pcs (${left} more needed)`
+      : `Total: ${totalQty} pcs (MOQ met)`;
+  }
+</script>
 </body>
-</html>
+  </html>
