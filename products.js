@@ -1,20 +1,5 @@
 var products = [
   {
-    "id": "oppo-soft",
-    "brand": "Oppo",
-    "style": "Smile cartoon",
-    "name": "Smile cartoon",
-    "models": "A3 Pro",
-    "price": 50,
-    "colors": [
-      {
-        "name": "Brown",
-        "image": "./Oppo-A3pro-Smilecartoon.JPG"
-      }
-    ],
-    "stock": 1
-  },
-  {
     "id": "Tom-F35",
     "brand": "Oppo",
     "style": "Tomjerry",
