@@ -178,6 +178,15 @@
   .cart-pill { display: inline-block; margin-top: 10px; background: #dcfce7; color: #166534; border: 1px solid #86efac; padding: 7px 14px; border-radius: 999px; font-weight: 700; font-size: 0.92rem; }
   .card { position: relative; }
   .card-cart { position: absolute; top: 10px; right: 10px; z-index: 2; background: #15803d; color: #fff; padding: 5px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; box-shadow: 0 6px 14px rgba(22,163,74,0.4); }
+
+  .brand-head { font-weight: 800; color: var(--plum); text-transform: uppercase; letter-spacing: 1.2px; margin: 14px 0 4px; font-size: 0.9rem; }
+  .brand-head:first-of-type { margin-top: 4px; }
+  .model-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid #f7e3ec; }
+  .model-row:last-child { border-bottom: 0; }
+  .model-row .step { margin-top: 0; }
+  .model-row .step button { width: 38px; height: 38px; font-size: 1.15rem; }
+  .model-row .step input { width: 58px; height: 38px; }
+  #modelTotal { font-weight: 700; color: var(--plum-2); margin: 12px 0 0; }
 </style>
 </head>
 <body>
@@ -231,7 +240,9 @@ const byId = id => products.find(p => p.id === id);
 const modelsOf = p => String(p.models || "").split("/").map(m => m.trim()).filter(Boolean);
 const colorsOf = p => p.colors || [];
 const photoOf = (p, c) => colorsOf(p)[c] ? colorsOf(p)[c].image : (p.image || "");
-const labelOf = (p, c) => `${p.brand} ${p.models} ${p.name}` + (colorsOf(p)[c] ? ` (${colorsOf(p)[c].name})` : "");
+const labelOf = (p, c, model) => `${p.brand} ${p.models} ${p.name}` + (colorsOf(p)[c] ? ` (${colorsOf(p)[c].name})` : "") + (model ? ` - ${model}` : "");
+const MODEL_LIST = { Vivo: ["Y16", "Y18", "Y20", "Y21", "Y11/Y21", "Y22", "Y31", "Y31 5G"], Oppo: ["A15", "A16", "A17", "A57 4G"] };
+const cartQtyFor = (id, c) => Object.entries(cart).filter(([k]) => { const parts = k.split("|"); return parts[0] === id && (c === undefined || +parts[1] === c); }).reduce((a, [, q]) => a + q, 0);
 const img = (src, cls) => src ? `<img class="${cls}" src="${src}" alt="">` : `<div class="${cls}"></div>`;
 const total = () => Object.values(cart).reduce((a, b) => a + b, 0);
 const byBrand = () => products.filter(p => $("brandF").value === "ALL" || p.brand === $("brandF").value);
@@ -252,7 +263,7 @@ function fillStyles() {
 }
 
 function card(p) {
-  const inCart = Object.entries(cart).filter(([k]) => k.split("|")[0] === p.id).reduce((a, [, q]) => a + q, 0);
+  const inCart = cartQtyFor(p.id);
   return `<article class="card" onclick="openDetail('${p.id}', 0)">
     ${inCart ? `<div class="card-cart">\u2713 Cart me ${inCart} pcs</div>` : ""}
     ${img(photoOf(p, 0), "pic")}
@@ -292,21 +303,20 @@ function openDetail(id, c) {
       <div class="muted">${p.brand} • ${p.models}</div>
       <h3>${p.name}</h3>
       ${p.price ? `<div class="price">₹${p.price}</div>` : ""}
-      ${cart[`${id}|${c}`] ? `<div class="cart-pill">\u2713 Ye colour cart me hai \u2014 ${cart[`${id}|${c}`]} pcs</div>` : ""}
+      ${cartQtyFor(id, c) ? `<div class="cart-pill">\u2713 Ye colour cart me hai \u2014 ${cartQtyFor(id, c)} pcs</div>` : ""}
     </div>
     ${colorsOf(p).length ? `<div class="box"><h3>Color</h3><div class="colors">${colorsOf(p).map((col, i) => `
-      <button class="${i === c ? "sel" : ""}" onclick="openDetail('${id}', ${i})">${col.name}${cart[`${id}|${i}`] ? ` <span class="in-cart">\u2713 ${cart[`${id}|${i}`]}</span>` : ""}</button>`).join("")}</div></div>` : ""}
+      <button class="${i === c ? "sel" : ""}" onclick="openDetail('${id}', ${i})">${col.name}${cartQtyFor(id, i) ? ` <span class="in-cart">\u2713 ${cartQtyFor(id, i)}</span>` : ""}</button>`).join("")}</div></div>` : ""}
     <div class="box">
-      <h3>Quantity (pcs)</h3>
-      <div class="step">
-        <button onclick="$('qty').value = Math.max(1, +$('qty').value - 1)">−</button>
-        <input type="number" id="qty" min="1" value="1">
-        <button onclick="$('qty').value = +$('qty').value + 1">+</button>
-      </div>
+      <h3>Models list</h3>
+      ${Object.entries(MODEL_LIST).map(([brand, models]) => `
+        <div class="brand-head">${brand}</div>
+        ${models.map(m => `<div class="model-row"><span>${m}</span><div class="step"><button onclick="stepModel(this, -1)">\u2212</button><input class="model-qty" data-model="${brand} ${m}" type="number" min="0" value="0" oninput="updateModelTotal()"><button onclick="stepModel(this, 1)">+</button></div></div>`).join("")}`).join("")}
+      <p id="modelTotal">Selected: 0 pcs</p>
     </div>
     ${others.length ? `<div class="box"><h3>You might also like</h3></div><div class="grid" style="margin:0">${others.map(card).join("")}</div>` : ""}
     <div class="bar">
-      <button class="add" onclick="addToCart('${id}', ${c})">${cart[`${id}|${c}`] ? `\u2713 Cart me hai (${cart[`${id}|${c}`]}) \u2014 Aur add karo` : "Add to Cart"}</button>
+      <button class="add" onclick="addToCart('${id}', ${c})">${cartQtyFor(id, c) ? `\u2713 Cart me hai (${cartQtyFor(id, c)}) \u2014 Aur add karo` : "Add to Cart"}</button>
       <button class="green" onclick="askWhatsApp('${id}', ${c})">Ask on WhatsApp</button>
     </div>`;
   box.style.display = "block";
@@ -315,20 +325,35 @@ function openDetail(id, c) {
   document.body.style.overflow = "hidden";
 }
 
+function selectedModels() {
+  return [...document.querySelectorAll(".model-qty")]
+    .map(inp => ({ model: inp.dataset.model, qty: parseInt(inp.value, 10) || 0 }))
+    .filter(x => x.qty > 0);
+}
+function updateModelTotal() {
+  const el = $("modelTotal");
+  if (el) el.textContent = `Selected: ${selectedModels().reduce((a, x) => a + x.qty, 0)} pcs`;
+}
+function stepModel(btn, dir) {
+  const input = btn.parentElement.querySelector("input");
+  input.value = Math.max(0, (parseInt(input.value, 10) || 0) + dir);
+  updateModelTotal();
+}
+
 function slideColor(id, c, dir) {
   const p = byId(id);
   const n = colorsOf(p).length;
   if (n < 2) return;
   const next = (c + dir + n) % n;
   const bigEl = document.querySelector("#detail .big");
-  const qtyEl = $("qty");
-  const qty = qtyEl ? qtyEl.value : "1";
+  const picked = {};
+  document.querySelectorAll(".model-qty").forEach(inp => { if (+inp.value > 0) picked[inp.dataset.model] = inp.value; });
   const go = () => {
     openDetail(id, next);
     const nb = document.querySelector("#detail .big");
     if (nb) nb.classList.add(dir > 0 ? "slide-in-right" : "slide-in-left");
-    const nq = $("qty");
-    if (nq) nq.value = qty;
+    document.querySelectorAll(".model-qty").forEach(inp => { if (picked[inp.dataset.model]) inp.value = picked[inp.dataset.model]; });
+    updateModelTotal();
   };
   if (bigEl) {
     bigEl.classList.add(dir > 0 ? "slide-out-left" : "slide-out-right");
@@ -409,15 +434,22 @@ function flyToBasket(id, c) {
 }
 
 function addToCart(id, c) {
-  const qty = parseInt($("qty").value, 10);
-  if (!qty || qty < 1) return alert("Kam se kam 1 pc enter karein.");
-  const key = `${id}|${c}`;
-  cart[key] = (cart[key] || 0) + qty;
+  const picked = selectedModels();
+  if (!picked.length) return alert("Kam se kam ek model ki quantity select karo.");
+  const qty = picked.reduce((a, x) => a + x.qty, 0);
+  picked.forEach(x => {
+    const key = `${id}|${c}|${x.model}`;
+    cart[key] = (cart[key] || 0) + x.qty;
+  });
   update();
   flyToBasket(id, c);
   if ($("detail").style.display === "block" && $("detail").dataset.id === id) {
     openDetail(id, c);
-    $("qty").value = qty;
+    document.querySelectorAll(".model-qty").forEach(inp => {
+      const hit = picked.find(x => x.model === inp.dataset.model);
+      if (hit) inp.value = hit.qty;
+    });
+    updateModelTotal();
   }
   $("toast").textContent = `✅ ${qty} pcs cart me add ho gaya`;
   $("toast").style.display = "block";
@@ -432,12 +464,12 @@ function update() {
   $("moqStatus").textContent = n < MOQ ? `Selected: ${n} / ${MOQ} pcs (${MOQ - n} more needed)` : `Selected: ${n} pcs (MOQ met)`;
   $("cartTotal").textContent = $("moqStatus").textContent.replace("Selected", "Total");
   $("cartList").innerHTML = Object.entries(cart).map(([key, qty]) => {
-    const [id, c] = key.split("|");
+    const [id, c, model] = key.split("|");
     const p = byId(id);
     return `<div class="row">
       ${img(photoOf(p, +c), "")}
       <div class="grow">
-        <strong>${labelOf(p, +c)}</strong>
+        <strong>${labelOf(p, +c, model)}</strong>
         <div class="step">
           <button onclick="setQty('${key}', ${qty - 1})">−</button>
           <input type="number" min="1" value="${qty}" onchange="setQty('${key}', this.value)">
@@ -472,7 +504,9 @@ function closeCart() {
 function askWhatsApp(id, c) {
   const p = byId(id);
   const photo = photoOf(p, c);
-  openWhatsApp(`Namaste Maruti Telecom, is cover ke baare me jankari chahiye:\n${labelOf(p, c)}\nQuantity: ${$("qty").value} pcs` +
+  const picked = selectedModels();
+  const lines = picked.length ? picked.map(x => `- ${x.model}: ${x.qty} pcs`).join("\n") : "Quantity: 1 pc";
+  openWhatsApp(`Namaste Maruti Telecom, is cover ke baare me jankari chahiye:\n${labelOf(p, c)}\n${lines}` +
     (photo ? `\nPhoto: ${new URL(photo, location.href).href}` : ""));
 }
 
@@ -480,8 +514,8 @@ function orderWhatsApp() {
   const n = total();
   if (n < MOQ) return alert(`Minimum order ${MOQ} pieces hai. Abhi ${n} pieces select hain.`);
   const lines = Object.entries(cart).map(([key, qty]) => {
-    const [id, c] = key.split("|");
-    return `- ${labelOf(byId(id), +c)}: ${qty} pcs`;
+    const [id, c, model] = key.split("|");
+    return `- ${labelOf(byId(id), +c, model)}: ${qty} pcs`;
   });
   openWhatsApp(`Namaste Maruti Telecom, wholesale inquiry for ${n} mobile covers (Surat):\n${lines.join("\n")}`);
 }
@@ -500,7 +534,8 @@ fillModels();
   try {
     const saved = JSON.parse(localStorage.getItem("marutiCart")) || {};
     Object.entries(saved).forEach(([key, qty]) => {
-      const [id, c] = key.split("|");
+      const parts = key.split("|");
+      const id = parts[0], c = parts[1];
       const p = byId(id);
       if (p && qty > 0 && (+c === 0 || colorsOf(p)[c])) cart[key] = qty;
     });
@@ -526,8 +561,8 @@ fillModels();
   addToCart = function (id, c) {
     const bacha = roomFor(`${id}|${c}`);
     if (bacha < 1) return alert("Iska aur stock nahi hai.");
-    if (+$("qty").value > bacha) {
-      $("qty").value = bacha;
+    const totalPicked = selectedModels().reduce((a, x) => a + x.qty, 0);
+    if (totalPicked > bacha) {
       return alert(`Sirf ${bacha} pcs aur mil sakte hain.`);
     }
     addBinaStock(id, c);
