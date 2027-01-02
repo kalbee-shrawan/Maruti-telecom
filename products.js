@@ -1,5 +1,20 @@
 var products = [
   {
+    "id": "c1798877012600",
+    "brand": "Vivo",
+    "style": "Flower butterfly",
+    "name": "Flower butterfly",
+    "models": "Y02",
+    "price": 50,
+    "stock": 1,
+    "colors": [
+      {
+        "name": "Pirple",
+        "image": "./cover-1798877010394.jpg"
+      }
+    ]
+  },
+  {
     "id": "c1798876986848",
     "brand": "Vivo",
     "style": "Soft Dmd",
