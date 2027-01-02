@@ -243,6 +243,14 @@ const photoOf = (p, c) => colorsOf(p)[c] ? colorsOf(p)[c].image : (p.image || ""
 const labelOf = (p, c, model) => `${p.brand} ${p.models} ${p.name}` + (colorsOf(p)[c] ? ` (${colorsOf(p)[c].name})` : "") + (model ? ` - ${model}` : "");
 const MODEL_LIST = { Vivo: ["Y16", "Y18", "Y20", "Y21", "Y11/Y21", "Y22", "Y31", "Y31 5G"], Oppo: ["A15", "A16", "A17", "A57 4G"] };
 const cartQtyFor = (id, c) => Object.entries(cart).filter(([k]) => { const parts = k.split("|"); return parts[0] === id && (c === undefined || +parts[1] === c); }).reduce((a, [, q]) => a + q, 0);
+const isListedBrand = b => Object.prototype.hasOwnProperty.call(MODEL_LIST, b);
+const allListedModels = () => Object.values(MODEL_LIST).flat();
+const filteredByBrandModel = () => {
+  const b = $("brandF").value, m = $("modelF").value;
+  return products.filter(p =>
+    (b === "ALL" || isListedBrand(b) || p.brand === b) &&
+    (m === "ALL" || allListedModels().includes(m) || modelsOf(p).includes(m)));
+};
 const img = (src, cls) => src ? `<img class="${cls}" src="${src}" alt="">` : `<div class="${cls}"></div>`;
 const total = () => Object.values(cart).reduce((a, b) => a + b, 0);
 const byBrand = () => products.filter(p => $("brandF").value === "ALL" || p.brand === $("brandF").value);
@@ -253,12 +261,15 @@ function fill(id, label, values) {
     [...new Set(values)].map(v => `<option>${v}</option>`).join("");
 }
 function fillModels() {
-  fill("modelF", "All Models", byBrand().flatMap(modelsOf));
+  const b = $("brandF").value;
+  const models = isListedBrand(b) ? MODEL_LIST[b]
+    : b === "ALL" ? allListedModels()
+    : byBrand().flatMap(modelsOf);
+  fill("modelF", "All Models", models);
   fillStyles();
 }
 function fillStyles() {
-  const m = $("modelF").value;
-  fill("styleF", "All Styles", byBrand().filter(p => m === "ALL" || modelsOf(p).includes(m)).map(p => p.style).filter(Boolean));
+  fill("styleF", "All Styles", filteredByBrandModel().map(p => p.style).filter(Boolean));
   render();
 }
 
@@ -276,11 +287,11 @@ function card(p) {
 }
 
 function render() {
-  const m = $("modelF").value, s = $("styleF").value;
+  const s = $("styleF").value;
   const words = $("searchBox").value.toLowerCase().split(" ").filter(Boolean);
-  const list = byBrand().filter(p => {
-    const text = `${p.brand} ${p.models} ${p.name} ${p.style}`.toLowerCase();
-    return (m === "ALL" || modelsOf(p).includes(m)) && (s === "ALL" || p.style === s) &&
+  const list = filteredByBrandModel().filter(p => {
+    const text = `${p.brand} ${p.models} ${p.name} ${p.style} ${Object.keys(MODEL_LIST).join(" ")} ${allListedModels().join(" ")}`.toLowerCase();
+    return (s === "ALL" || p.style === s) &&
       words.every(w => text.includes(w) || text.replace(/\s/g, "").includes(w));
   });
   $("grid").innerHTML = list.map(card).join("") || `<p>Koi cover nahi mila.</p>`;
@@ -520,7 +531,7 @@ function orderWhatsApp() {
   openWhatsApp(`Namaste Maruti Telecom, wholesale inquiry for ${n} mobile covers (Surat):\n${lines.join("\n")}`);
 }
 
-fill("brandF", "All Brands", ["Apple", "Samsung", "Vivo", "Oppo", "Redmi", ...products.map(p => p.brand)]);
+fill("brandF", "All Brands", [...Object.keys(MODEL_LIST), ...products.map(p => p.brand)]);
 fillModels();
 </script>
  <!-- CART SAVE -->
