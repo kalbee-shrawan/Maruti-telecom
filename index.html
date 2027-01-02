@@ -358,38 +358,41 @@ fillModels();
 </script>
  <!-- STOCK LIMIT -->
 <script>
-  // Cart me is cover ke kitne pcs hain (sab color milake)
-  const cartQtyOf = (id, chhodo) => Object.entries(cart)
-    .filter(([key]) => key !== chhodo && key.split("|")[0] === id)
-    .reduce((sum, [, q]) => sum + q, 0);
-  // Jis cover me stock bhara hi nahi, us par limit nahi
-  const stockOf = id => byId(id).stock ?? Infinity;
+  // STOCK-V2: har color ka alag stock
+  const colorStock = (id, c) => colorsOf(byId(id))[c]?.stock;
+  // Is key ke liye cart me aur kitne pcs aa sakte hain
+  const roomFor = (key, chhodo) => {
+    const [id, c] = key.split("|");
+    const own = colorStock(id, c);
+    const limit = own ?? byId(id).stock ?? Infinity;
+    const used = Object.entries(cart)
+      .filter(([k]) => k !== chhodo && (own == null ? k.split("|")[0] === id : k === key))
+      .reduce((sum, [, q]) => sum + q, 0);
+    return Math.max(0, limit - used);
+  };
 
   const addBinaStock = addToCart;
   addToCart = function (id, c) {
-    const bacha = stockOf(id) - cartQtyOf(id);
-    if (bacha <= 0) return alert(stockOf(id) === 0 ? "Ye cover abhi stock me nahi hai." : "Jitna stock hai utna cart me aa chuka hai.");
+    const bacha = roomFor(`${id}|${c}`);
+    if (bacha < 1) return alert("Iska aur stock nahi hai.");
     if (+$("qty").value > bacha) {
       $("qty").value = bacha;
-      return alert(`Sirf ${bacha} pcs hi hai stock mein.`);
+      return alert(`Sirf ${bacha} pcs aur mil sakte hain.`);
     }
     addBinaStock(id, c);
   };
 
   const setBinaStock = setQty;
   setQty = function (key, value) {
-    const id = key.split("|")[0];
-    const max = stockOf(id) - cartQtyOf(id, key);
+    const max = roomFor(key, key);
     const qty = Math.max(1, parseInt(value, 10) || 1);
-    if (qty > max) alert(`Is cover ka stock ${stockOf(id)} pcs hi hai.`);
     if (max < 1) return removeItem(key);
+    if (qty > max) alert(`Iska stock ${max} pcs hi hai.`);
     setBinaStock(key, Math.min(qty, max));
   };
 
-  // Purani saved cart ko bhi stock ke andar lao
   Object.keys(cart).forEach(key => {
-    const id = key.split("|")[0];
-    const max = stockOf(id) - cartQtyOf(id, key);
+    const max = roomFor(key, key);
     if (max < 1) delete cart[key];
     else cart[key] = Math.min(cart[key], max);
   });
