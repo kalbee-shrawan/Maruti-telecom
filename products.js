@@ -76,15 +76,6 @@ var products = [
     "stock": 2
   },
   {
-    "id": "ip-magsafe",
-    "brand": "Apple",
-    "style": "MagSafe Matte",
-    "name": "iPhone Soft Ring Matte Cover",
-    "models": "iPhone 16 Pro",
-    "price": 0,
-    "image": ""
-  },
-  {
     "id": "vivo-magsafeprint",
     "brand": "Vivo",
     "style": "MagSafe print",
