@@ -233,10 +233,9 @@ function card(p) {
   return `<article class="card" onclick="openDetail('${p.id}', 0)">
     ${img(photoOf(p, 0), "pic")}
     <div class="info">
-      <div class="muted">${p.brand}</div>
+      <div class="muted">${p.brand} • ${p.models}</div>
       <div class="name">${p.name}</div>
       <div class="price">${p.price ? "₹" + p.price : "Price puchhein"}</div>
-      <div class="muted">${p.models}</div>
     </div>
   </article>`;
 }
