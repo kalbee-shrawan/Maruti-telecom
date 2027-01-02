@@ -1,5 +1,94 @@
 var products = [
   {
+    "id": "softbutterfly-Vivo-Y11-Y21",
+    "brand": "Vivo",
+    "style": "Soft butterfly",
+    "name": "Soft butterfly",
+    "models": "Y11 5g/Y21 5g",
+    "price": 50,
+    "stock": 4,
+    "colors": [
+      {
+        "name": "Black",
+        "image": "./Vivo-Y11-Y21-soft-butterfly-black.svg"
+      },
+      {
+        "name": "Baby pink",
+        "image": "./Vivo-Y11-Y21-soft-butterfly-baby-pink.svg"
+      },
+      {
+        "name": "Purple",
+        "image": "./Vivo-Y11-Y21-soft-butterfly-purple.svg"
+      },
+      {
+        "name": "Sky blue",
+        "image": "./Vivo-Y11-Y21-soft-butterfly-sky-blue.svg"
+      }
+    ]
+  },
+  {
+    "id": "smilecartoon-Vivo-Y11-Y21",
+    "brand": "Vivo",
+    "style": "Smile cartoon",
+    "name": "Smile cartoon",
+    "models": "Y11 5g/Y21 5g",
+    "price": 50,
+    "stock": 5,
+    "colors": [
+      {
+        "name": "Maroon",
+        "image": "./Vivo-Y11-Y21-smile-cartoon-maroon.svg"
+      },
+      {
+        "name": "Black",
+        "image": "./Vivo-Y11-Y21-smile-cartoon-black.svg"
+      },
+      {
+        "name": "Dark green",
+        "image": "./Vivo-Y11-Y21-smile-cartoon-dark-green.svg"
+      },
+      {
+        "name": "Hot pink (Bunny)",
+        "image": "./Vivo-Y11-Y21-smile-cartoon-hot-pink-bunny.svg"
+      },
+      {
+        "name": "Hot pink (Teddy)",
+        "image": "./Vivo-Y11-Y21-smile-cartoon-hot-pink-teddy.svg"
+      }
+    ]
+  },
+  {
+    "id": "tomjerry-Vivo-Y11-Y21",
+    "brand": "Vivo",
+    "style": "Tomjerry",
+    "name": "Tomjerry",
+    "models": "Y11 5g/Y21 5g",
+    "price": 40,
+    "stock": 5,
+    "colors": [
+      {
+        "name": "Light pink",
+        "image": "./Vivo-Y11-Y21-tomjerry-light-pink.svg"
+      },
+      {
+        "name": "Maroon",
+        "image": "./Vivo-Y11-Y21-tomjerry-maroon.svg"
+      },
+      {
+        "name": "Dark green",
+        "image": "./Vivo-Y11-Y21-tomjerry-dark-green.svg"
+      },
+      {
+        "name": "Brown",
+        "image": "./Vivo-Y11-Y21-tomjerry-brown.svg"
+      },
+      {
+        "name": "Black",
+        "image": "./Vivo-Y11-Y21-tomjerry-black.svg"
+      }
+    ]
+  },
+  {
     "id": "softflower-Vivo-Y12",
     "brand": "Vivo",
     "style": "Soft flower",
