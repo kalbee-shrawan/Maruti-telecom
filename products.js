@@ -77,7 +77,8 @@ var products = [
         "name": "Pink",
         "image": "./Oppo-f35-softbutterfly-pink.png"
       }
-    ]
+    ],
+    "stock": 2
   },
   {
     "id": "Tom-N5",
