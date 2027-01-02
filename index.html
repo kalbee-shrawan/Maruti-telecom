@@ -371,7 +371,7 @@ fillModels();
     if (bacha <= 0) return alert(stockOf(id) === 0 ? "Ye cover abhi stock me nahi hai." : "Jitna stock hai utna cart me aa chuka hai.");
     if (+$("qty").value > bacha) {
       $("qty").value = bacha;
-      return alert(`Sirf ${bacha} pcs aur mil sakte hain.`);
+      return alert(`Sirf ${bacha} pcs hi hai stock mein.`);
     }
     addBinaStock(id, c);
   };
