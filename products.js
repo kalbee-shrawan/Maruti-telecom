@@ -59,20 +59,5 @@ var products = [
       }
     ],
     "stock": 2
-  },
-  {
-    "id": "Tom-N5",
-    "brand": "Oneplus",
-    "style": "Tomjerry",
-    "name": "Tomjerry",
-    "models": "Nord 5",
-    "price": 40,
-    "colors": [
-      {
-        "name": "Brown",
-        "image": "./Oneplus-nord5-Tomjerry-brown.png"
-      }
-    ],
-    "stock": 2
   }
 ];
