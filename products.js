@@ -1,15 +1,5 @@
 var products = [
   {
-    "id": "ip-heard",
-    "brand": "Apple",
-    "style": "Marble",
-    "name": "Marble",
-    "models": "iPhone 17 Pro Max",
-    "price": 50,
-    "image": "./Ip-17pm-marble.JPG",
-    "stock": 1
-  },
-  {
     "id": "oppo-soft",
     "brand": "Oppo",
     "style": "Smile cartoon",
