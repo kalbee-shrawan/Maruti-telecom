@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Maruti Admin</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0 auto; max-width: 600px; padding: 12px; font-family: sans-serif; background: #f1f5f9; color: #0f172a; }
+  input, button, select { font-size: 16px; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; }
+  input { width: 100%; margin-bottom: 8px; background: #fff; }
+  button { background: #0f172a; color: #fff; font-weight: 700; }
+  .box { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stats div { background: #f1f5f9; padding: 10px; border-radius: 8px; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row img { width: 60px; height: 70px; object-fit: cover; border-radius: 8px; background: #e2e8f0; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .two input { margin: 0; }
+  .red { background: #b91c1c; } .green { background: #16a34a; }
+  #msg { position: sticky; top: 0; background: #fef3c7; padding: 10px; border-radius: 8px; display: none; z-index: 5; }
+</style>
+</head>
+<body>
+<h2>🔐 Maruti Admin</h2>
+<div id="msg"></div>
+
+<div class="box" id="login">
+  <input id="owner" placeholder="GitHub username">
+  <input id="repo" placeholder="Repository ka naam">
+  <input id="token" type="password" placeholder="GitHub token (secret key)">
+  <button onclick="login()">Login</button>
+</div>
+
+<div id="app" hidden>
+  <div class="box"><h3>📊 Dashboard</h3><div id="dash"></div></div>
+
+  <div class="box">
+    <h3>➕ Naya cover</h3>
+    <input id="brand" placeholder="Brand (Oppo)">
+    <input id="model" placeholder="Model (Reno 17)">
+    <input id="style" placeholder="Style (Marble)">
+    <input id="price" type="number" placeholder="Rate ₹">
+    <input id="stock" type="number" placeholder="Stock pcs">
+    <input id="color" placeholder="Color (zaroori nahi)">
+    <input id="photo" type="file" accept="image/*">
+    <button class="green" onclick="addCover()">Website par daalo</button>
+  </div>
+
+  <div class="box"><h3>📦 Stock aur rate</h3><input id="find" placeholder="🔍 Search" oninput="show()"><div id="list"></div></div>
+
+  <div class="box">
+    <h3>💾 Sale record backup</h3>
+    <button onclick="backup()">Backup download</button>
+    <p>Backup wapas laao:</p><input type="file" accept=".json" onchange="restore(this.files[0])">
+    <button class="red" onclick="logout()">Logout</button>
+  </div>
+</div>
+
+<template id="stockCode"><!-- STOCK LIMIT -->
+<script>
+  // STOCK-V2: har color ka alag stock
+  const colorStock = (id, c) => colorsOf(byId(id))[c]?.stock;
+  // Is key ke liye cart me aur kitne pcs aa sakte hain
+  const roomFor = (key, chhodo) => {
+    const [id, c] = key.split("|");
+    const own = colorStock(id, c);
+    const limit = own ?? byId(id).stock ?? Infinity;
+    const used = Object.entries(cart)
+      .filter(([k]) => k !== chhodo && (own == null ? k.split("|")[0] === id : k === key))
+      .reduce((sum, [, q]) => sum + q, 0);
+    return Math.max(0, limit - used);
+  };
+
+  const addBinaStock = addToCart;
+  addToCart = function (id, c) {
+    const bacha = roomFor(`${id}|${c}`);
+    if (bacha < 1) return alert("Iska aur stock nahi hai.");
+    if (+$("qty").value > bacha) {
+      $("qty").value = bacha;
+      return alert(`Sirf ${bacha} pcs aur mil sakte hain.`);
+    }
+    addBinaStock(id, c);
+  };
+
+  const setBinaStock = setQty;
+  setQty = function (key, value) {
+    const max = roomFor(key, key);
+    const qty = Math.max(1, parseInt(value, 10) || 1);
+    if (max < 1) return removeItem(key);
+    if (qty > max) alert(`Iska stock ${max} pcs hi hai.`);
+    setBinaStock(key, Math.min(qty, max));
+  };
+
+  Object.keys(cart).forEach(key => {
+    const max = roomFor(key, key);
+    if (max < 1) delete cart[key];
+    else cart[key] = Math.min(cart[key], max);
+  });
+  update();
+</script></template>
+
+<script>
+const $ = id => document.getElementById(id);
+let cfg = null, products = [], sha = null, queue = Promise.resolve();
+let sales = [];
+try { sales = JSON.parse(localStorage.getItem("marutiSales")) || []; } catch (e) {}
+
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const toB64 = s => btoa(unescape(encodeURIComponent(s)));
+const fromB64 = s => decodeURIComponent(escape(atob(s.replace(/\n/g, ""))));
+const say = t => { $("msg").textContent = t; $("msg").style.display = "block"; };
+const saveSales = () => localStorage.setItem("marutiSales", JSON.stringify(sales));
+
+async function gh(path, method = "GET", body) {
+  const res = await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${path}`, {
+    method, cache: "no-store",
+    headers: { Authorization: `Bearer ${cfg.token}`, Accept: "application/vnd.github+json" },
+    body: body && JSON.stringify(body)
+  });
+  if (res.status === 404 && method === "GET") return null;
+  if (!res.ok) throw new Error(res.status === 401 ? "Token galat ya expire ho gaya" :
+    res.status === 409 ? "File kahin aur se badli hai, page refresh karo" : "GitHub error " + res.status);
+  return res.json();
+}
+
+const readList = text => {
+  const m = text.match(/var products\s*=\s*(\[\]|\[[\s\S]*?\n\s*\]);/);
+  if (!m) throw new Error("Cover list nahi mili");
+  return new Function("return " + m[1])();
+};
+
+async function login() {
+  cfg = { owner: $("owner").value.trim(), repo: $("repo").value.trim(), token: $("token").value.trim() };
+  try {
+    say("Khul raha hai...");
+    const index = await gh("index.html");
+    if (!index) throw new Error("index.html nahi mila, username/repo check karo");
+    let file = await gh("products.js");
+    if (!file) {
+      // Pehli baar: list ko index.html se products.js me le jao
+      const html = fromB64(index.content);
+      products = readList(html);
+      const block = /<script>\s*var products\s*=[\s\S]*?<\/script>/;
+      if (!confirm(`${products.length} cover mile. Admin ke liye website set up karein?`)) return;
+      await save();
+      await gh("index.html", "PUT", { message: "Admin setup", sha: index.sha,
+        content: toB64(html.replace(block, '<script src="products.js"><\/script>')) });
+    } else {
+      sha = file.sha;
+      products = readList(fromB64(file.content));
+    }
+    await updateSite();
+    localStorage.setItem("marutiAdmin", JSON.stringify(cfg));
+    $("login").hidden = true; $("app").hidden = false; $("msg").style.display = "none";
+    show();
+  } catch (e) { say("❌ " + e.message); }
+}
+
+// Website me color wala stock code lagao (purana STOCK LIMIT hata ke)
+async function updateSite() {
+  const index = await gh("index.html");
+  let html = fromB64(index.content);
+  if (html.includes("STOCK-V2") || !confirm("Website par color stock chalu karein?")) return;
+  html = html.replace(/<!-- STOCK LIMIT -->[\s\S]*?<\/script>\s*/g, "");
+  const at = html.lastIndexOf("</body>");
+  if (at < 0) throw new Error("index.html me </body> nahi mila");
+  html = html.slice(0, at) + $("stockCode").innerHTML + "\n" + html.slice(at);
+  await gh("index.html", "PUT", { message: "Color stock", sha: index.sha, content: toB64(html) });
+}
+
+// Ek ke baad ek save, taaki takrav na ho
+function save() {
+  const run = queue.then(async () => {
+    say("Save ho raha hai...");
+    const res = await gh("products.js", "PUT", { message: "Admin update",
+      content: toB64("var products = " + JSON.stringify(products, null, 2) + ";"), ...(sha && { sha }) });
+    sha = res.content.sha;
+    say("✅ Save ho gaya. Website par 1-2 minute (kabhi 10) me dikhega.");
+  });
+  queue = run.catch(e => say("❌ Save nahi hua: " + e.message));
+  return run;
+}
+
+function uploadPhoto(file) {
+  return new Promise((done, fail) => {
+    const pic = new Image();
+    pic.onload = async () => {
+      const k = Math.min(1, 1000 / Math.max(pic.width, pic.height));
+      const cv = document.createElement("canvas");
+      cv.width = pic.width * k; cv.height = pic.height * k;
+      cv.getContext("2d").drawImage(pic, 0, 0, cv.width, cv.height);
+      const name = `cover-${Date.now()}.jpg`;
+      try {
+        await gh(name, "PUT", { message: "Photo", content: cv.toDataURL("image/jpeg", 0.8).split(",")[1] });
+        done("./" + name);
+      } catch (e) { fail(e); }
+    };
+    pic.onerror = () => fail(new Error("Photo nahi khuli"));
+    pic.src = URL.createObjectURL(file);
+  });
+}
+
+async function addCover() {
+  const v = id => $(id).value.trim();
+  const file = $("photo").files[0];
+  if (!v("brand") || !v("model") || !v("style") || !file) return alert("Brand, model, style aur photo zaroori hai");
+  try {
+    say("Photo upload ho rahi hai...");
+    const image = await uploadPhoto(file);
+    const p = { id: "c" + Date.now(), brand: v("brand"), style: v("style"), name: v("style"),
+      models: v("model"), price: +v("price") || 0, stock: +v("stock") || 0 };
+    if (v("color")) p.colors = [{ name: v("color"), image }]; else p.image = image;
+    products.unshift(p);
+    await save();
+    ["style", "color", "photo", "stock"].forEach(id => $(id).value = "");
+    show();
+  } catch (e) { say("❌ " + e.message); }
+}
+
+async function addColor(id, file) {
+  const p = products.find(x => x.id === id);
+  const name = prompt("Naye color ka naam?");
+  if (!name) return show();
+  const old = !p.colors && p.image ? prompt("Purani photo kis color ki hai?") || "Color 1" : null;
+  try {
+    say("Photo upload ho rahi hai...");
+    const image = await uploadPhoto(file);
+    if (!p.colors) p.colors = old ? [{ name: old, image: p.image }] : [];
+    const tracked = p.colors.some(c => c.stock != null);
+    p.colors.push({ name, image, ...(tracked && { stock: 0 }) });
+    await save(); show();
+  } catch (e) { say("❌ " + e.message); }
+}
+
+function change(id, key, value) {
+  products.find(x => x.id === id)[key] = Math.max(0, +value || 0);
+  save().catch(() => {}); show();
+}
+
+const total = p => p.colors.reduce((a, c) => a + (c.stock || 0), 0);
+
+function changeColor(id, i, value) {
+  const p = products.find(x => x.id === id);
+  p.colors.forEach(c => c.stock = c.stock || 0);
+  p.colors[i].stock = Math.max(0, Math.floor(+value || 0));
+  p.stock = total(p);
+  save().catch(() => {}); show();
+}
+
+// Stock ghatao (minus) ya wapas jodo (plus)
+function move(p, color, qty) {
+  const c = p.colors?.find(x => x.name === color);
+  if (c && c.stock != null) { c.stock = Math.max(0, c.stock + qty); p.stock = total(p); }
+  else if (p.stock != null) p.stock = Math.max(0, p.stock + qty);
+  save().catch(() => {}); show();
+}
+
+function sell(id) {
+  const p = products.find(x => x.id === id);
+  let color;
+  if (p.colors?.length) {
+    const n = p.colors.length === 1 ? 1 : prompt("Kaunsa color? Number likho\n" + p.colors.map((c, i) => `${i + 1}. ${c.name} (${c.stock ?? "-"})`).join("\n"));
+    color = p.colors[n - 1]?.name;
+    if (!color) return;
+  }
+  const qty = Math.floor(+prompt("Kitne pcs beche?"));
+  if (!(qty > 0)) return;
+  const have = p.colors?.find(x => x.name === color)?.stock ?? p.stock;
+  if (have != null && qty > have) return alert(`Stock me sirf ${have} pcs hain. Pehle stock sahi karo.`);
+  const answer = prompt("Rate per pc ₹?", p.price || "");
+  if (answer === null) return;
+  const name = `${p.brand} ${p.models} ${p.name}` + (color ? ` (${color})` : "");
+  sales.push({ id, name, color, qty, rate: +answer || 0, time: Date.now() });
+  saveSales();
+  move(p, color, -qty);
+}
+
+function undo(time) {
+  if (!confirm("Ye sale hata dein?")) return;
+  const s = sales.find(x => x.time === time);
+  sales = sales.filter(x => x !== s);
+  saveSales();
+  const p = products.find(x => x.id === s.id);
+  if (p) move(p, s.color, s.qty); else show();
+}
+
+function remove(id) {
+  if (!confirm("Ye cover website se hata dein?")) return;
+  products = products.filter(x => x.id !== id);
+  save().catch(() => {}); show();
+}
+
+function dash() {
+  const now = new Date();
+  const sum = list => `<b>${list.reduce((a, s) => a + s.qty, 0)} pcs</b><br>₹${list.reduce((a, s) => a + s.qty * s.rate, 0)}`;
+  const top = {};
+  sales.forEach(s => top[s.name] = (top[s.name] || 0) + s.qty);
+  const low = products.filter(p => (p.stock || 0) < 10);
+  $("dash").innerHTML = `<div class="stats">
+      <div>Aaj<br>${sum(sales.filter(s => new Date(s.time).toDateString() === now.toDateString()))}</div>
+      <div>Is mahine<br>${sum(sales.filter(s => new Date(s.time).getMonth() === now.getMonth() && new Date(s.time).getFullYear() === now.getFullYear()))}</div>
+      <div>Ab tak<br>${sum(sales)}</div>
+      <div>Kul stock<br><b>${products.reduce((a, p) => a + (p.stock || 0), 0)} pcs</b></div>
+    </div>
+    <h4>🏆 Sabse zyada bike</h4>${Object.entries(top).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([n, q]) => `<div>${esc(n)}: ${q} pcs</div>`).join("") || "Abhi koi sale nahi"}
+    <h4>⚠️ Stock kam (10 se niche): ${low.length}</h4>${low.map(p => `<div>${esc(p.brand)} ${esc(p.models)} ${esc(p.name)}: ${p.stock || 0}</div>`).join("")}
+    <h4>🧾 Pichli sales</h4>${sales.slice(-5).reverse().map(s => `<div>${esc(s.name)}: ${s.qty} × ₹${s.rate} <button class="red" onclick="undo(${s.time})">✕</button></div>`).join("")}`;
+}
+
+function show() {
+  dash();
+  const q = $("find").value.toLowerCase();
+  $("list").innerHTML = products.filter(p => `${p.brand} ${p.models} ${p.name}`.toLowerCase().includes(q)).map(p => `
+    <div class="box" style="border:1px solid #e2e8f0">
+      <div class="row">
+        <img src="${esc(p.colors?.[0]?.image || p.image || "")}" alt="">
+        <b>${esc(p.brand)} ${esc(p.models)}<br>${esc(p.name)}</b>
+      </div>
+      <div class="two">
+        <label>Rate ₹<input type="number" value="${p.price || 0}" onchange="change('${esc(p.id)}','price',this.value)"></label>
+        <label>${p.colors?.length ? "Kul stock" : "Stock"}<input type="number" value="${p.stock || 0}" ${p.colors?.length ? "disabled" : ""} onchange="change('${esc(p.id)}','stock',this.value)"></label>
+        <button class="green" onclick="sell('${esc(p.id)}')">💰 Becha</button>
+        <button class="red" onclick="remove('${esc(p.id)}')">Hatao</button>
+      </div>
+      ${p.colors?.length ? `<p><b>Har color ka stock</b></p>` + p.colors.map((c, i) => `
+        <div class="row" style="margin-bottom:8px">
+          <img src="${esc(c.image)}" alt="">
+          <span style="flex:1">${esc(c.name)}</span>
+          <input type="number" min="0" style="width:100px;margin:0" placeholder="Stock" value="${c.stock ?? ""}" onchange="changeColor('${esc(p.id)}',${i},this.value)">
+        </div>`).join("") : ""}
+      <p>Naya color photo:</p><input type="file" accept="image/*" onchange="addColor('${esc(p.id)}', this.files[0])">
+    </div>`).join("");
+}
+
+function backup() {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(sales)], { type: "application/json" }));
+  a.download = "maruti-sales.json";
+  a.click();
+}
+async function restore(file) {
+  try {
+    const data = JSON.parse(await file.text());
+    if (!Array.isArray(data)) throw 0;
+    sales = data.map(s => ({ id: String(s.id), name: String(s.name), color: s.color, qty: +s.qty, rate: +s.rate, time: +s.time }));
+    saveSales(); show();
+  } catch (e) { say("❌ Backup file galat hai"); }
+}
+function logout() { localStorage.removeItem("marutiAdmin"); location.reload(); }
+
+// Username aur repo address se bhar do
+$("owner").value = location.hostname.endsWith("github.io") ? location.hostname.split(".")[0] : "";
+const parts = location.pathname.split("/").filter(Boolean);
+$("repo").value = parts.length > 1 ? parts[0] : ($("owner").value ? location.hostname : "");
+try {
+  const old = JSON.parse(localStorage.getItem("marutiAdmin"));
+  if (old) { $("owner").value = old.owner; $("repo").value = old.repo; $("token").value = old.token; login(); }
+} catch (e) {}
+</script>
+</body>
+</html>
