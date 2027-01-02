@@ -54,7 +54,8 @@ var products = [
         "name": "Brown",
         "image": "./Oppo-f35-Tomjerry-brown.png"
       }
-    ]
+    ],
+    "stock": 3
   },
   {
     "id": "softbutterfly-F35",
