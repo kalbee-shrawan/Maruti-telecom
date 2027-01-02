@@ -24,7 +24,7 @@ var products = [
     "stock": 1,
     "colors": [
       {
-        "name": "1",
+        "name": "Purple",
         "image": "./cover-1798877064719.jpg"
       }
     ]
