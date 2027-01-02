@@ -297,20 +297,34 @@ function editCover(id) {
   save().catch(() => {}); show();
 }
 
-async function changePhoto(id, file) {
+async function changePhoto(id, file, i) {
   const p = products.find(x => x.id === id);
   if (!file) return;
-  let i = 0;
-  if (p.colors?.length > 1) {
-    i = prompt("Kis color ki photo badalni hai? Number likho\n" + p.colors.map((c, n) => `${n + 1}. ${c.name}`).join("\n")) - 1;
-    if (!p.colors[i]) return show();
-  }
   try {
     say("Photo upload ho rahi hai...");
     const image = await uploadPhoto(file);
-    if (p.colors?.length) p.colors[i].image = image; else p.image = image;
+    if (i === undefined) p.image = image; else p.colors[i].image = image;
     await save(); show();
   } catch (e) { say("❌ " + e.message); }
+}
+
+function renameColor(id, i) {
+  const c = products.find(x => x.id === id).colors[i];
+  const name = (prompt("Color ka naya naam", c.name) || "").trim();
+  if (!name) return;
+  sales.forEach(s => { if (s.id === id && s.color === c.name) s.color = name; });
+  saveSales();
+  c.name = name;
+  save().catch(() => {}); show();
+}
+
+function removeColor(id, i) {
+  const p = products.find(x => x.id === id);
+  if (!confirm(`"${p.colors[i].name}" color hata dein?`)) return;
+  const [gone] = p.colors.splice(i, 1);
+  if (gone.stock != null) p.stock = total(p);
+  if (!p.colors.length) { p.image = gone.image; delete p.colors; }
+  save().catch(() => {}); show();
 }
 
 function remove(id) {
@@ -351,14 +365,22 @@ function show() {
         <button class="green" onclick="sell('${esc(p.id)}')">💰 Becha</button>
         <button class="red" onclick="remove('${esc(p.id)}')">Hatao</button>
       </div>
-      ${p.colors?.length ? `<p><b>Har color ka stock</b></p>` + p.colors.map((c, i) => `
-        <div class="row" style="margin-bottom:8px">
-          <img src="${esc(c.image)}" alt="">
-          <span style="flex:1">${esc(c.name)}</span>
-          <input type="number" min="0" style="width:100px;margin:0" placeholder="Stock" value="${c.stock ?? ""}" onchange="changeColor('${esc(p.id)}',${i},this.value)">
+      ${p.colors?.length ? `<p><b>Colors</b></p>` + p.colors.map((c, i) => `
+        <div class="box" style="background:#f1f5f9">
+          <div class="row">
+            <img src="${esc(c.image)}" alt="">
+            <b style="flex:1">${esc(c.name)}</b>
+            <input type="number" min="0" style="width:100px;margin:0" placeholder="Stock" value="${c.stock ?? ""}" onchange="changeColor('${esc(p.id)}',${i},this.value)">
+          </div>
+          <div class="two">
+            <button onclick="renameColor('${esc(p.id)}',${i})">✏️ Color naam</button>
+            <button class="red" onclick="removeColor('${esc(p.id)}',${i})">Color hatao</button>
+          </div>
+          <p>Is color ki photo badlo:</p>
+          <input type="file" accept="image/*" onchange="changePhoto('${esc(p.id)}', this.files[0], ${i})">
         </div>`).join("") : ""}
       <button style="width:100%;margin-top:10px" onclick="editCover('${esc(p.id)}')">✏️ Naam / model badlo</button>
-      <p>Photo badlo:</p><input type="file" accept="image/*" onchange="changePhoto('${esc(p.id)}', this.files[0])">
+      ${p.colors?.length ? "" : `<p>Photo badlo:</p><input type="file" accept="image/*" onchange="changePhoto('${esc(p.id)}', this.files[0])">`}
       <p>Naya color photo:</p><input type="file" accept="image/*" onchange="addColor('${esc(p.id)}', this.files[0])">
     </div>`).join("");
 }
