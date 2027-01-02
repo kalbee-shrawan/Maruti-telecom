@@ -1,15 +1,5 @@
 var products = [
   {
-    "id": "ip-soft",
-    "brand": "Apple",
-    "style": "Tomjerry",
-    "name": "Tomjerry",
-    "models": "iPhone 15",
-    "price": 40,
-    "image": "",
-    "stock": 3
-  },
-  {
     "id": "ip-heard",
     "brand": "Apple",
     "style": "Marble",
