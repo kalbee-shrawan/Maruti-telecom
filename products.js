@@ -74,14 +74,5 @@ var products = [
       }
     ],
     "stock": 2
-  },
-  {
-    "id": "vivo-magsafeprint",
-    "brand": "Vivo",
-    "style": "MagSafe print",
-    "name": "MagSafe print",
-    "models": "V80",
-    "price": 0,
-    "image": "./Vivo-v80-magsafeprint.JPG"
   }
 ];
