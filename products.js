@@ -1,5 +1,20 @@
 var products = [
   {
+    "id": "c1798876948870",
+    "brand": "Vivo",
+    "style": "Soft Flower",
+    "name": "Soft Flower",
+    "models": "Y02",
+    "price": 50,
+    "stock": 1,
+    "colors": [
+      {
+        "name": "Orange",
+        "image": "./cover-1798876946466.jpg"
+      }
+    ]
+  },
+  {
     "id": "c1798876911706",
     "brand": "Vivo",
     "style": "Multi cartoon",
