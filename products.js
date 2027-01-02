@@ -1,5 +1,20 @@
 var products = [
   {
+    "id": "c1798876986848",
+    "brand": "Vivo",
+    "style": "Soft Dmd",
+    "name": "Soft Dmd",
+    "models": "Y02",
+    "price": 50,
+    "stock": 1,
+    "colors": [
+      {
+        "name": "Blue",
+        "image": "./cover-1798876984697.jpg"
+      }
+    ]
+  },
+  {
     "id": "c1798876948870",
     "brand": "Vivo",
     "style": "Soft Flower",
