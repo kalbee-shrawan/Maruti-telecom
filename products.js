@@ -1,5 +1,50 @@
 var products = [
   {
+    "id": "softflower-Vivo-Y12",
+    "brand": "Vivo",
+    "style": "Soft flower",
+    "name": "Soft flower",
+    "models": "Y12",
+    "price": 50,
+    "stock": 1,
+    "colors": [
+      {
+        "name": "Gray",
+        "image": "./Vivo-Y12-soft-flower-gray.svg"
+      }
+    ]
+  },
+  {
+    "id": "bowprint-Vivo-Y12",
+    "brand": "Vivo",
+    "style": "Bow print",
+    "name": "Bow print",
+    "models": "Y12",
+    "price": 50,
+    "stock": 1,
+    "colors": [
+      {
+        "name": "Pink",
+        "image": "./Vivo-Y12-bow-print-pink.svg"
+      }
+    ]
+  },
+  {
+    "id": "multicartoon-Oppo-A3x",
+    "brand": "Oppo",
+    "style": "Multi cartoon",
+    "name": "Multi cartoon",
+    "models": "A3x",
+    "price": 50,
+    "stock": 2,
+    "colors": [
+      {
+        "name": "Black",
+        "image": "./Oppo-A3x-multi-cartoon-black.svg"
+      }
+    ]
+  },
+  {
     "id": "softbutterfly-Vivo-S2",
     "brand": "Vivo",
     "style": "Soft butterfly",
