@@ -1,5 +1,20 @@
 var products = [
   {
+    "id": "c1798876911706",
+    "brand": "Vivo",
+    "style": "Multi cartoon",
+    "name": "Multi cartoon",
+    "models": "Y02",
+    "price": 50,
+    "stock": 1,
+    "colors": [
+      {
+        "name": "Green",
+        "image": "./cover-1798876909299.jpg"
+      }
+    ]
+  },
+  {
     "id": "Tom-F35",
     "brand": "Oppo",
     "style": "Tomjerry",
