@@ -92,7 +92,8 @@ var products = [
         "name": "Brown",
         "image": "./Oneplus-nord5-Tomjerry-brown.png"
       }
-    ]
+    ],
+    "stock": 2
   },
   {
     "id": "oppo-reno17-marble",
