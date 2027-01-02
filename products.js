@@ -80,7 +80,7 @@ var products = [
     "style": "Flower butterfly",
     "name": "Flower butterfly",
     "models": "Y02",
-    "price": 50,
+    "price": 60,
     "stock": 1,
     "colors": [
       {
