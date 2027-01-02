@@ -31,7 +31,8 @@ var products = [
         "name": "Brown",
         "image": "./Oppo-A3pro-Smilecartoon.JPG"
       }
-    ]
+    ],
+    "stock": 1
   },
   {
     "id": "Tom-F35",
