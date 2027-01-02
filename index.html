@@ -403,5 +403,23 @@ function orderWhatsApp() {
 fill("brandF", "All Brands", ["Apple", "Samsung", "Vivo", "Oppo", "Redmi", ...products.map(p => p.brand)]);
 fillModels();
 </script>
+ <!-- CART SAVE -->
+<script>
+  const updateBinaSave = update;
+  update = function () {
+    updateBinaSave();
+    try { localStorage.setItem("marutiCart", JSON.stringify(cart)); } catch (e) {}
+  };
+
+  try {
+    const saved = JSON.parse(localStorage.getItem("marutiCart")) || {};
+    Object.entries(saved).forEach(([key, qty]) => {
+      const [id, c] = key.split("|");
+      const p = byId(id);
+      if (p && qty > 0 && (+c === 0 || colorsOf(p)[c])) cart[key] = qty;
+    });
+  } catch (e) {}
+  update();
+</script>
 </body>
 </html>
