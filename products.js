@@ -6,7 +6,8 @@ var products = [
     "name": "Tomjerry",
     "models": "iPhone 15",
     "price": 40,
-    "image": ""
+    "image": "",
+    "stock": 3
   },
   {
     "id": "ip-heard",
