@@ -156,6 +156,19 @@
     100% { transform: scale(1) rotate(0deg); }
   }
   .basket-pop { animation: basketPop 0.38s ease; }
+
+  .stage { position: relative; overflow: hidden; background: linear-gradient(180deg, #ffffff, #fdf0f5); touch-action: pan-y; }
+  .stage .big { transition: transform 0.18s ease, opacity 0.18s ease; }
+  .big.slide-out-left { transform: translateX(-70px); opacity: 0; }
+  .big.slide-out-right { transform: translateX(70px); opacity: 0; }
+  @keyframes slideInRight { from { transform: translateX(80px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+  @keyframes slideInLeft { from { transform: translateX(-80px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+  .big.slide-in-right { animation: slideInRight 0.3s ease; }
+  .big.slide-in-left { animation: slideInLeft 0.3s ease; }
+  .dots { position: absolute; bottom: 36px; left: 0; right: 0; display: flex; gap: 7px; justify-content: center; pointer-events: none; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(87,21,63,0.28); transition: all 0.25s ease; }
+  .dot.sel { background: var(--rose); width: 24px; border-radius: 5px; }
+  .swipe-hint { position: absolute; bottom: 11px; left: 0; right: 0; text-align: center; color: var(--muted); font-size: 0.83rem; font-weight: 600; pointer-events: none; }
 </style>
 </head>
 <body>
@@ -263,7 +276,7 @@ function openDetail(id, c) {
       <button class="back" onclick="closeDetail()">← Back</button>
       <button class="tokri" onclick="openCart()">🧺<span class="badge">${total()}</span></button>
     </div>
-    ${img(photoOf(p, c), "big")}
+    <div class="stage">${img(photoOf(p, c), "big")}${colorsOf(p).length > 1 ? `<div class="dots">${colorsOf(p).map((col, i) => `<span class="dot ${i === c ? "sel" : ""}"></span>`).join("")}</div><div class="swipe-hint">\u2190 Slide karke colour badlo \u2192</div>` : ""}</div>
     <div class="box">
       <div class="muted">${p.brand} • ${p.models}</div>
       <h3>${p.name}</h3>
@@ -286,7 +299,53 @@ function openDetail(id, c) {
     </div>`;
   box.style.display = "block";
   box.scrollTop = scroll;
+  attachSwipe(id, c);
   document.body.style.overflow = "hidden";
+}
+
+function slideColor(id, c, dir) {
+  const p = byId(id);
+  const n = colorsOf(p).length;
+  if (n < 2) return;
+  const next = (c + dir + n) % n;
+  const bigEl = document.querySelector("#detail .big");
+  const qtyEl = $("qty");
+  const qty = qtyEl ? qtyEl.value : "1";
+  const go = () => {
+    openDetail(id, next);
+    const nb = document.querySelector("#detail .big");
+    if (nb) nb.classList.add(dir > 0 ? "slide-in-right" : "slide-in-left");
+    const nq = $("qty");
+    if (nq) nq.value = qty;
+  };
+  if (bigEl) {
+    bigEl.classList.add(dir > 0 ? "slide-out-left" : "slide-out-right");
+    setTimeout(go, 180);
+  } else go();
+}
+
+function attachSwipe(id, c) {
+  const stage = document.querySelector("#detail .stage");
+  if (!stage || colorsOf(byId(id)).length < 2) return;
+  let x0 = null, y0 = null;
+  stage.addEventListener("touchstart", e => {
+    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
+  }, { passive: true });
+  stage.addEventListener("touchend", e => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0;
+    const dy = e.changedTouches[0].clientY - y0;
+    x0 = y0 = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) slideColor(id, c, dx < 0 ? 1 : -1);
+  }, { passive: true });
+  let mx = null;
+  stage.addEventListener("mousedown", e => { mx = e.clientX; });
+  stage.addEventListener("mouseup", e => {
+    if (mx === null) return;
+    const dx = e.clientX - mx;
+    mx = null;
+    if (Math.abs(dx) > 50) slideColor(id, c, dx < 0 ? 1 : -1);
+  });
 }
 
 function closeDetail() {
