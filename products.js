@@ -76,15 +76,6 @@ var products = [
     "stock": 2
   },
   {
-    "id": "ip-folk",
-    "brand": "Apple",
-    "style": "Gujarati Folk",
-    "name": "iPhone Bandhani Folk Case",
-    "models": "iPhone 15",
-    "price": 0,
-    "image": ""
-  },
-  {
     "id": "ip-magsafe",
     "brand": "Apple",
     "style": "MagSafe Matte",
