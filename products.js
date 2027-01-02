@@ -76,15 +76,6 @@ var products = [
     "stock": 2
   },
   {
-    "id": "oppo-reno17-marble",
-    "brand": "Oppo",
-    "style": "Marble",
-    "name": "Marble",
-    "models": "Reno 17",
-    "price": 0,
-    "image": "./oppo-reno17-marble.jpeg"
-  },
-  {
     "id": "ip-folk",
     "brand": "Apple",
     "style": "Gujarati Folk",
