@@ -1,5 +1,20 @@
 var products = [
   {
+    "id": "c1798877066386",
+    "brand": "Vivo",
+    "style": "2in1 bow",
+    "name": "2in1 bow",
+    "models": "Y02",
+    "price": 60,
+    "stock": 1,
+    "colors": [
+      {
+        "name": "1",
+        "image": "./cover-1798877064719.jpg"
+      }
+    ]
+  },
+  {
     "id": "c1798877012600",
     "brand": "Vivo",
     "style": "Flower butterfly",
