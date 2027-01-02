@@ -1,5 +1,20 @@
 var products = [
   {
+    "id": "softbutterfly-Vivo-S2",
+    "brand": "Vivo",
+    "style": "Soft butterfly",
+    "name": "Soft butterfly",
+    "models": "S2",
+    "price": 50,
+    "stock": 2,
+    "colors": [
+      {
+        "name": "Purple",
+        "image": "./Vivo-S2-softbutterfly-purple.svg"
+      }
+    ]
+  },
+  {
     "id": "c1798877066386",
     "brand": "Vivo",
     "style": "2in1 bow",
